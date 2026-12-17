@@ -1,0 +1,117 @@
+:root {
+  /* Studio & Desk Palette */
+  --bg-studio-top: #cfc8bc;
+  --bg-studio-bottom: #b7afa1;
+  --desk-oak: #342d27;
+  --desk-mat: #22211f;
+
+  /* Hardware & OS Surfaces */
+  --chassis-putty: #dad4c7;
+  --chassis-shadow: #bdb5a6;
+  --bezel-graphite: #17181a;
+  --os-canvas: #f4f0e6;
+  --os-surface: #faf7f0;
+  --os-chrome: #e6e0d3;
+  --os-ink: #18191b;
+  --os-muted: #5a5751;
+  --os-border: #262523;
+  --os-rule: rgba(38, 37, 35, 0.14);
+
+  /* Personal Object Accents */
+  --ink-uniball: #1b4f9c;
+  --ink-uniball-hover: #143d7a;
+  --ink-uniball-soft: rgba(27, 79, 156, 0.1);
+  --accent-yellow: #e2a42b;
+  --accent-yellow-soft: rgba(226, 164, 43, 0.18);
+  --kraft-cover: #9a7853;
+  --kraft-dark: #7d5f3f;
+  --paper-ruled: #f6f1e3;
+  --paper-line: #c9d4df;
+  --paper-margin: #d98a7c;
+  --coke-silver: #d5d8dd;
+  --coke-red: #c8102e;
+  --led-amber: #c86d2d;
+  --ok-green: #226646;
+
+  /* Typography — Typewriter + PowerShell Monospace */
+  --font-serif: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-sans: 'IBM Plex Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  --font-mono: 'Cascadia Mono', 'IBM Plex Mono', Consolas, ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  /* Motion Curves (Emil Kowalski design-engineering system) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background-color: var(--bg-studio-top);
+  color: var(--os-ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, var(--bg-studio-top) 0%, var(--bg-studio-bottom) 100%);
+  color: var(--os-ink);
+  font-synthesis-weight: none;
+}
+
+button,
+a,
+[role='button'],
+.tappable {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-uniball);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--ink-uniball-soft);
+  color: var(--os-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 140ms !important;
+    scroll-behavior: auto !important;
+  }
+}
