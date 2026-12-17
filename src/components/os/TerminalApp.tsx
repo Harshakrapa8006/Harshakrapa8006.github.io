@@ -1,138 +1,228 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { PORTFOLIO } from '../../data/portfolioData';
 import type { ShowcaseChapter } from '../HudOverlay';
 
 interface TerminalAppProps {
   onOpenShowcase: (chapter: ShowcaseChapter, projectId?: string) => void;
-  onOpenNotebook: () => void;
   onOpenEditorial: () => void;
+  onExit: () => void;
   onReboot: () => void;
   onShutdown: () => void;
 }
 
-const INITIAL_LINES = [
-  'PowerShell 7.5 (HK/OS 2.6) — krapaharsha.me',
-  "Type 'help', 'whoami', or 'Get-Work' to inspect modules.",
+type Line = { text: string; kind?: 'cmd' | 'err' | 'dim' };
+
+const PROMPT = 'PS D:\\harsha\\desk>';
+const PROJECT_IDS = PORTFOLIO.projects.map((p) => p.id);
+const SECTIONS: ShowcaseChapter[] = ['home', 'about', 'experience', 'work', 'contact'];
+const COMMANDS = [
+  'help', 'whoami', 'ls', 'cat', 'open', 'experience', 'contact', 'notes', 'cv', 'reader',
+  'date', 'echo', 'history', 'clear', 'exit', 'reboot', 'shutdown',
 ];
 
-export function TerminalApp({
-  onOpenShowcase,
-  onOpenNotebook,
-  onOpenEditorial,
-  onReboot,
-  onShutdown,
-}: TerminalAppProps) {
-  const [lines, setLines] = useState<string[]>(INITIAL_LINES);
+const HELP: Line[] = [
+  { text: 'whoami               who is at this desk' },
+  { text: 'ls                   projects on the desk' },
+  { text: `cat <project>        read one   (${PROJECT_IDS.join(' | ')})` },
+  { text: 'open <project|section>  view it in harsha.exe' },
+  { text: 'experience           where I work now' },
+  { text: 'contact              email + profiles' },
+  { text: 'notes                read the sticky notes' },
+  { text: 'cv                   download the CV' },
+  { text: 'reader               plain reading view' },
+  { text: 'date · echo · history · clear · exit' },
+  { text: '↑/↓ history · Tab completes · Ctrl+L clears', kind: 'dim' },
+];
+
+const istNow = () =>
+  new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date());
+
+export function TerminalApp({ onOpenShowcase, onOpenEditorial, onExit, onReboot, onShutdown }: TerminalAppProps) {
+  const [lines, setLines] = useState<Line[]>([
+    { text: 'HK/OS PowerShell 7.5 · krapaharsha.me', kind: 'dim' },
+    { text: "Type 'help' to look around. Try 'ls', then 'cat omniflow'.", kind: 'dim' },
+  ]);
   const [input, setInput] = useState('');
+  const historyRef = useRef<string[]>([]);
+  const cursorRef = useRef(-1);
+  const logRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const runCommand = (raw: string) => {
-    const cmd = raw.trim().toLowerCase();
-    const next = [...lines, `PS D:\\harsha\\desk> ${raw}`];
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true });
+  }, []);
 
-    if (!cmd) return;
+  useEffect(() => {
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [lines]);
 
-    if (cmd === 'clear' || cmd === 'cls' || cmd === 'clear-host') {
+  const run = (raw: string): Line[] | 'clear' => {
+    const [head = '', ...rest] = raw.trim().split(/\s+/);
+    const cmd = head.toLowerCase();
+    const arg = rest.join(' ').toLowerCase();
+    const project = PORTFOLIO.projects.find((p) => p.id === arg || p.title.toLowerCase() === arg);
+
+    switch (cmd) {
+      case '':
+        return [];
+      case 'help':
+      case 'get-help':
+      case '?':
+        return HELP;
+      case 'clear':
+      case 'cls':
+      case 'clear-host':
+        return 'clear';
+      case 'whoami':
+        return [
+          { text: `${PORTFOLIO.owner.name} · ${PORTFOLIO.owner.roleLine}` },
+          { text: `${PORTFOLIO.education.degree}, ${PORTFOLIO.education.institute} (${PORTFOLIO.education.period})` },
+          { text: PORTFOLIO.about.headline, kind: 'dim' },
+        ];
+      case 'ls':
+      case 'dir':
+      case 'get-childitem':
+        return PORTFOLIO.projects.map((p) => ({ text: `${p.id.padEnd(12)}${p.title.padEnd(14)}${p.status}` }));
+      case 'cat':
+      case 'type':
+      case 'get-content':
+        if (arg === 'notes') return run('notes') as Line[];
+        if (!project) return [{ text: `cat: '${arg || '?'}' not found. Try: ${PROJECT_IDS.join(', ')}`, kind: 'err' }];
+        return [
+          { text: `${project.title} — ${project.subtitle}` },
+          { text: project.summary },
+          ...(project.myPart ? [{ text: `my part: ${project.myPart}` }] : []),
+          { text: `stack: ${project.stack.join(', ')}`, kind: 'dim' },
+          { text: `why it's here: ${project.why}`, kind: 'dim' },
+          { text: `open ${project.id} to see it properly.`, kind: 'dim' },
+        ];
+      case 'open':
+      case 'start':
+        if (project) {
+          onOpenShowcase('work', project.id);
+          return [{ text: `opening ${project.title}…`, kind: 'dim' }];
+        }
+        if (SECTIONS.includes(arg as ShowcaseChapter)) {
+          onOpenShowcase(arg as ShowcaseChapter);
+          return [{ text: `opening ${arg}…`, kind: 'dim' }];
+        }
+        return [{ text: `open: nothing called '${arg || '?'}'. Try a project or about | experience | work | contact`, kind: 'err' }];
+      case 'experience':
+      case 'get-experience':
+        return PORTFOLIO.experience.flatMap((e) => [
+          { text: `${e.organization}${e.product ? ` (${e.product})` : ''} · ${e.role} · ${e.period}` },
+          { text: `  ${e.summary}`, kind: 'dim' as const },
+        ]);
+      case 'contact':
+      case 'get-contact':
+        return [
+          { text: `email     ${PORTFOLIO.owner.email}` },
+          ...PORTFOLIO.owner.links.map((l) => ({ text: `${l.label.toLowerCase().padEnd(10)}${l.href}` })),
+        ];
+      case 'notes':
+        return PORTFOLIO.deskNotes.map((n) => ({ text: `▪ ${n.replace(/\n/g, ' ')}` }));
+      case 'cv':
+      case 'resume':
+        window.open(PORTFOLIO.owner.cvPath, '_blank', 'noopener,noreferrer');
+        return [{ text: `opening ${PORTFOLIO.owner.cvPath}`, kind: 'dim' }];
+      case 'reader':
+        onOpenEditorial();
+        return [];
+      case 'date':
+      case 'get-date':
+        return [{ text: `${istNow()} IST · Hyderabad` }];
+      case 'echo':
+      case 'write-output':
+        return [{ text: rest.join(' ') }];
+      case 'history':
+        return historyRef.current.map((h, i) => ({ text: `${String(i + 1).padStart(3)}  ${h}`, kind: 'dim' as const }));
+      case 'exit':
+        onExit();
+        return [];
+      case 'reboot':
+      case 'restart-computer':
+        onReboot();
+        return [{ text: 'restarting…', kind: 'dim' }];
+      case 'shutdown':
+      case 'stop-computer':
+        onShutdown();
+        return [{ text: 'shutting down…', kind: 'dim' }];
+      case 'sudo':
+      case 'rm':
+      case 'remove-item':
+        return [{ text: 'Access denied. This desk fails closed.', kind: 'err' }];
+      default:
+        return [{ text: `${head}: not a command here. Try 'help'.`, kind: 'err' }];
+    }
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const raw = input;
+    if (raw.trim()) historyRef.current.push(raw.trim());
+    cursorRef.current = -1;
+    setInput('');
+    const out = run(raw);
+    if (out === 'clear') {
       setLines([]);
       return;
     }
-
-    if (cmd === 'help' || cmd === 'get-help') {
-      next.push(
-        'Cmdlets / aliases:',
-        '  whoami | Get-Profile       About me & academic baseline',
-        '  ls | Get-Work              List featured projects',
-        '  cat <id> | Open-Project    omniflow | gradeai | varchas-26 | fastag',
-        '  cat nexo | Get-Experience  IQI Innovations (NEXO) & Flowtiq',
-        '  notebook | Open-Notebook   Open field notebook & sketches',
-        '  reader | Open-Reader       Continuous Editorial Reader',
-        '  contact | Get-Contact      Email & profile links',
-        '  cv | Get-CV                Download Krapa_Harsha_Vardhan_CV.pdf',
-        '  reboot | Restart-Computer  Restart HK/OS 2.6',
-        '  shutdown | Stop-Computer   Power off workstation screen',
-        '  cls | Clear-Host           Clear terminal buffer'
-      );
-    } else if (cmd === 'whoami' || cmd === 'get-profile') {
-      next.push(
-        `${PORTFOLIO.owner.name} — ${PORTFOLIO.education.degree} (${PORTFOLIO.education.institute}, CGPA ${PORTFOLIO.education.cgpa}).`
-      );
-      onOpenShowcase('about');
-    } else if (cmd === 'ls' || cmd === 'ls work' || cmd === 'get-work') {
-      PORTFOLIO.projects.forEach((p, idx) =>
-        next.push(`0${idx + 1}  ${p.id.padEnd(11)}  ${p.title} [${p.status}]`)
-      );
-    } else if (cmd.startsWith('cat ') || cmd.startsWith('open-project ')) {
-      const arg = cmd.split(/\s+/)[1];
-      if (arg === 'nexo' || arg === 'flowtiq') {
-        next.push('Opening Chapter 02 — Experience...');
-        onOpenShowcase('experience');
-      } else {
-        const match = PORTFOLIO.projects.find((p) => p.id === arg);
-        if (match) {
-          next.push(`Opening ${match.title} in Showcase...`);
-          onOpenShowcase('work', match.id);
-        } else {
-          next.push(`Unknown module '${arg}'. Try: omniflow, gradeai, varchas-26, fastag, nexo, flowtiq.`);
-        }
-      }
-    } else if (cmd === 'get-experience') {
-      next.push('Opening Chapter 02 — Experience...');
-      onOpenShowcase('experience');
-    } else if (cmd === 'notebook' || cmd === 'open-notebook') {
-      next.push('Opening field notebook...');
-      onOpenNotebook();
-    } else if (cmd === 'reader' || cmd === 'editorial' || cmd === 'open-reader') {
-      next.push('Opening continuous Reader View...');
-      onOpenEditorial();
-    } else if (cmd === 'contact' || cmd === 'get-contact') {
-      next.push(`Email: ${PORTFOLIO.owner.email}`);
-      onOpenShowcase('contact');
-    } else if (cmd === 'cv' || cmd === 'get-cv') {
-      window.open(PORTFOLIO.owner.cvPath, '_blank', 'noopener,noreferrer');
-      next.push(`Opening ${PORTFOLIO.owner.cvPath}`);
-    } else if (cmd === 'reboot' || cmd === 'restart-computer') {
-      next.push('Restarting HK-01 Workstation...');
-      setLines(next);
-      onReboot();
-      return;
-    } else if (cmd === 'shutdown' || cmd === 'poweroff' || cmd === 'stop-computer') {
-      next.push('Shutting down HK/OS 2.6...');
-      setLines(next);
-      onShutdown();
-      return;
-    } else {
-      next.push(`The term '${cmd}' is not recognized. Run 'help'.`);
-    }
-
-    setLines(next);
+    setLines((prev) => [...prev, { text: `${PROMPT} ${raw}`, kind: 'cmd' }, ...out]);
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    runCommand(input);
-    setInput('');
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const hist = historyRef.current;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      if (!hist.length) return;
+      e.preventDefault();
+      const cur = cursorRef.current === -1 ? hist.length : cursorRef.current;
+      const next = Math.min(hist.length, Math.max(0, cur + (e.key === 'ArrowUp' ? -1 : 1)));
+      cursorRef.current = next === hist.length ? -1 : next;
+      setInput(next === hist.length ? '' : hist[next]);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const parts = input.split(' ');
+      const pool = parts.length > 1 ? [...PROJECT_IDS, ...SECTIONS, 'notes'] : COMMANDS;
+      const last = parts[parts.length - 1].toLowerCase();
+      const hits = pool.filter((w) => w.startsWith(last));
+      if (hits.length === 1) setInput([...parts.slice(0, -1), hits[0]].join(' ') + ' ');
+      else if (hits.length > 1) setLines((prev) => [...prev, { text: hits.join('   '), kind: 'dim' }]);
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      setLines([]);
+    }
   };
 
   return (
-    <div className="terminal-pane">
-      <div className="terminal-log" role="log" aria-live="polite">
+    <div className="terminal-pane" onClick={() => inputRef.current?.focus({ preventScroll: true })}>
+      <div className="terminal-log" ref={logRef} role="log" aria-live="polite">
         {lines.map((line, idx) => (
-          <div key={`${idx}-${line.slice(0, 12)}`} className="terminal-line">
-            {line}
+          <div key={idx} className={`terminal-line ${line.kind ? `is-${line.kind}` : ''}`}>
+            {line.text}
           </div>
         ))}
       </div>
-      <form className="terminal-input-row" onSubmit={handleSubmit}>
+      <form className="terminal-input-row" onSubmit={submit}>
         <span className="terminal-prompt" aria-hidden="true">
-          PS D:\harsha\desk&gt;
+          {PROMPT}
+        </span>
+        {/* Drawn cursor: the native caret renders as a giant block inside the 3D-transformed screen. */}
+        <span className="terminal-typed" aria-hidden="true">
+          {input}
+          <span className="terminal-cursor" />
         </span>
         <input
+          ref={inputRef}
+          className="terminal-input"
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="help"
-          aria-label="PowerShell command input"
+          onKeyDown={onKeyDown}
+          aria-label="Terminal command"
           autoCapitalize="none"
           autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
         />
       </form>
     </div>

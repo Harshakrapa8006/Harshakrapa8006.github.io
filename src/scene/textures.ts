@@ -41,9 +41,9 @@ export function createPlasterWallTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
 
   const baseGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  baseGrad.addColorStop(0, '#D4CCB9');
-  baseGrad.addColorStop(0.5, '#C9C1B2');
-  baseGrad.addColorStop(1, '#BEB6A6');
+  baseGrad.addColorStop(0, '#C9C8C4');
+  baseGrad.addColorStop(0.5, '#C1C0BC');
+  baseGrad.addColorStop(1, '#B7B6B2');
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -63,75 +63,49 @@ export function createPlasterWallTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-export function createWallArtTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 640;
-  const ctx = canvas.getContext('2d')!;
-
-  // Warm off-white matboard
-  ctx.fillStyle = '#EFEADF';
-  ctx.fillRect(0, 0, 512, 640);
-
-  // Recessed inner print sheet
-  ctx.fillStyle = '#F7F3EA';
-  ctx.fillRect(54, 58, 404, 524);
-  ctx.strokeStyle = 'rgba(38, 37, 35, 0.25)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(54, 58, 404, 524);
-
-  // Clean technical geometric schematic study (muted slate + Uni-ball blue)
-  ctx.strokeStyle = '#1B4F9C';
-  ctx.lineWidth = 2.2;
-  ctx.strokeRect(108, 128, 296, 178);
-  ctx.beginPath();
-  ctx.arc(256, 217, 68, 0, Math.PI * 2);
-  ctx.moveTo(108, 217);
-  ctx.lineTo(404, 217);
-  ctx.moveTo(256, 128);
-  ctx.lineTo(256, 306);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#3B3936';
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(108, 344, 134, 96);
-  ctx.strokeRect(270, 344, 134, 96);
-  ctx.beginPath();
-  ctx.moveTo(242, 392);
-  ctx.lineTo(270, 392);
-  ctx.stroke();
-
-  ctx.fillStyle = '#3B3936';
-  ctx.font = '600 16px "Courier Prime", Consolas, monospace';
-  ctx.fillText('SYSTEM BOUNDARIES · HYD', 108, 500);
-  ctx.fillStyle = '#736D63';
-  ctx.font = '400 13px "IBM Plex Mono", Consolas, monospace';
-  ctx.fillText('FIG. 01 — ISOLATION & VERIFICATION', 108, 526);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export function createSkyBackdropTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
 
+  // The window shows roughly rows 120-390 of this canvas; horizon sits near 345.
   const sky = ctx.createLinearGradient(0, 0, 0, 512);
-  sky.addColorStop(0, '#FFFDF7');
-  sky.addColorStop(0.45, '#FCE7C2');
-  sky.addColorStop(1, '#E8D5B7');
+  sky.addColorStop(0, '#6E83A0');
+  sky.addColorStop(0.42, '#B9AFAA');
+  sky.addColorStop(0.62, '#E3B68C');
+  sky.addColorStop(1, '#C98F6A');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Soft golden sun glow near upper center
-  const glow = ctx.createRadialGradient(256, 160, 20, 256, 160, 240);
-  glow.addColorStop(0, 'rgba(255, 252, 240, 0.95)');
-  glow.addColorStop(1, 'rgba(255, 242, 210, 0)');
-  ctx.fillStyle = glow;
+  const sun = ctx.createRadialGradient(330, 335, 6, 330, 335, 150);
+  sun.addColorStop(0, 'rgba(255, 226, 180, 0.85)');
+  sun.addColorStop(1, 'rgba(255, 210, 160, 0)');
+  ctx.fillStyle = sun;
   ctx.fillRect(0, 0, 512, 512);
+
+  // Distant buildings, a few windows already lit, then the tree line.
+  let x = 0;
+  let i = 0;
+  while (x < 512) {
+    const w = 18 + ((i * 37) % 26);
+    const h = 18 + ((i * 53) % 46);
+    ctx.fillStyle = i % 2 ? '#6A6670' : '#5E5C66';
+    ctx.fillRect(x, 352 - h, w - 3, h + 60);
+    ctx.fillStyle = 'rgba(255, 214, 150, 0.75)';
+    for (let k = 0; k < 3; k++) {
+      if ((i * 7 + k * 3) % 5 === 0) ctx.fillRect(x + 4 + k * 5, 352 - h + 6 + k * 7, 2, 2);
+    }
+    x += w;
+    i++;
+  }
+  ctx.fillStyle = '#3F4741';
+  for (let t = 0; t < 512; t += 14) {
+    ctx.beginPath();
+    ctx.arc(t, 372 + Math.sin(t * 0.07) * 5, 16 + ((t * 13) % 9), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillRect(0, 372, 512, 140);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -146,8 +120,8 @@ export function createSunbeamTexture(): THREE.CanvasTexture {
 
   const vGrad = ctx.createLinearGradient(0, 0, 0, 512);
   vGrad.addColorStop(0, 'rgba(255, 246, 224, 0)');
-  vGrad.addColorStop(0.18, 'rgba(255, 246, 224, 0.85)');
-  vGrad.addColorStop(0.85, 'rgba(255, 240, 210, 0.25)');
+  vGrad.addColorStop(0.18, 'rgba(255, 226, 186, 0.8)');
+  vGrad.addColorStop(0.85, 'rgba(255, 220, 180, 0.22)');
   vGrad.addColorStop(1, 'rgba(255, 240, 210, 0)');
   ctx.fillStyle = vGrad;
   ctx.fillRect(0, 0, 256, 512);
@@ -247,243 +221,148 @@ function drawDietScript(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
   ctx.restore();
 }
 
-export function createDietCokeTexture(): THREE.CanvasTexture {
+function toTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+// Transparent wrap: only the red ink is printed, so the lathe-turned aluminium
+// underneath supplies the metal. Canvas aspect matches circumference : label height.
+export function createDietCokeInkTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 2048;
-  canvas.height = 1024;
+  canvas.height = 1168;
   const ctx = canvas.getContext('2d')!;
+  const cx = 1024;
 
-  // Gleaming brushed platinum-silver aluminum base (One-Brand minimalist tin)
-  const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-  grad.addColorStop(0, '#D9DFE6');
-  grad.addColorStop(0.24, '#F5F7FA');
-  grad.addColorStop(0.5, '#E4E8EE');
-  grad.addColorStop(0.76, '#F7F9FB');
-  grad.addColorStop(1, '#D9DFE6');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(cx - 10, 330);
+  ctx.scale(1.35, 1.35);
+  drawDietScript(ctx, 0, 0);
+  ctx.restore();
 
-  // Ultra-fine spun-aluminum horizontal micro-sheen
-  for (let y = 0; y < canvas.height; y += 3) {
-    ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(68,74,82,0.03)';
-    ctx.fillRect(0, y, canvas.width, 1);
-  }
+  ctx.fillStyle = '#E40022';
+  ctx.font = 'italic 900 230px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Coke', cx + 8, 590);
 
-  // Subtle chilled condensation micro-beads scattered lightly
-  for (let i = 0; i < 42; i++) {
-    const bx = (i * 421 + 113) % canvas.width;
-    const by = 140 + ((i * 257 + 71) % 740);
-    const br = 2 + (i % 3);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
-    ctx.beginPath();
-    ctx.arc(bx, by, br, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  ctx.fillRect(0, 26, canvas.width, 12);
+  ctx.fillRect(0, canvas.height - 38, canvas.width, 12);
 
-  // Uplifted all-red Diet Coke lockup (cx = 1024 faces directly toward camera)
-  const drawTinFace = (cx: number) => {
-    ctx.save();
-    drawDietScript(ctx, cx - 14, 248);
+  ctx.fillStyle = 'rgba(58, 62, 68, 0.9)';
+  ctx.font = '600 30px "IBM Plex Mono", Consolas, monospace';
+  ctx.fillText('NO SUGAR · NO CALORIES · 300 ml', cx, 1020);
 
-    // Bold heavy crimson "Coke" wordmark right below "Diet"
-    ctx.fillStyle = '#E40022';
-    ctx.font = '900 144px "Arial Black", "Segoe UI Black", Impact, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
+  return toTexture(canvas);
+}
 
-    const letters = [
-      { ch: 'C', dx: -130 },
-      { ch: 'o', dx: -46 },
-      { ch: 'k', dx: 38 },
-      { ch: 'e', dx: 118 },
-    ];
-    letters.forEach(({ ch, dx }) => {
-      ctx.fillText(ch, cx + dx, 412);
-    });
+const HAND = 'Caveat, "Segoe Print", "Bradley Hand", cursive';
 
-    // Subtle tiny ® beside 'e'
-    ctx.font = '700 18px sans-serif';
-    ctx.fillText('®', cx + 170, 340);
+// Handwritten note: wraps words and shrinks the pen size until the text fits the square.
+export function createStickyNoteTexture(text: string, paper: string): THREE.CanvasTexture {
+  const S = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext('2d')!;
+  const tex = toTexture(canvas);
+  const maxW = S * 0.84;
 
-    // Quiet minimalist bottom packaging text near base rim
-    ctx.fillStyle = '#4E545D';
-    ctx.font = '600 19px "IBM Plex Mono", Consolas, monospace';
-    ctx.fillText('NO SUGAR · NO CALORIES · 300 ml', cx, 905);
-
-    ctx.restore();
+  const layout = () => {
+    let lines: string[] = [];
+    let size = 136;
+    for (; size >= 40; size -= 4) {
+      ctx.font = `700 ${size}px ${HAND}`;
+      lines = [];
+      for (const para of text.split('\n')) {
+        let line = '';
+        for (const word of para.split(' ')) {
+          const next = line ? `${line} ${word}` : word;
+          if (line && ctx.measureText(next).width > maxW) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = next;
+          }
+        }
+        lines.push(line);
+      }
+      const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+      if (widest <= maxW && lines.length * size * 0.96 <= S * 0.8) break;
+    }
+    return { lines, lineHeight: size * 0.96 };
   };
 
-  drawTinFace(1024);
-  drawTinFace(220);
-  drawTinFace(1828);
+  const draw = () => {
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, S, S);
+    // Adhesive band reads a touch darker; the lifted bottom edge catches light.
+    const shade = ctx.createLinearGradient(0, 0, 0, S);
+    shade.addColorStop(0, 'rgba(60, 40, 0, 0.08)');
+    shade.addColorStop(0.22, 'rgba(60, 40, 0, 0)');
+    shade.addColorStop(1, 'rgba(255, 255, 255, 0.12)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, S, S);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
-
-export function createRuledNotebookTexture(side: 'left' | 'right'): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 1024;
-  const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#F6F1E3';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const bindGrad =
-    side === 'left'
-      ? ctx.createLinearGradient(canvas.width - 70, 0, canvas.width, 0)
-      : ctx.createLinearGradient(0, 0, 70, 0);
-  if (side === 'left') {
-    bindGrad.addColorStop(0, 'rgba(72, 54, 34, 0)');
-    bindGrad.addColorStop(1, 'rgba(72, 54, 34, 0.18)');
-    ctx.fillStyle = bindGrad;
-    ctx.fillRect(canvas.width - 70, 0, 70, canvas.height);
-  } else {
-    bindGrad.addColorStop(0, 'rgba(72, 54, 34, 0.18)');
-    bindGrad.addColorStop(1, 'rgba(72, 54, 34, 0)');
-    ctx.fillStyle = bindGrad;
-    ctx.fillRect(0, 0, 70, canvas.height);
-  }
-
-  ctx.strokeStyle = '#C9D4DF';
-  ctx.lineWidth = 1.6;
-  for (let y = 132; y < canvas.height - 54; y += 44) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
-    ctx.stroke();
-  }
-
-  const marginX = side === 'left' ? 92 : 84;
-  ctx.strokeStyle = 'rgba(217, 138, 124, 0.72)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(marginX, 0);
-  ctx.lineTo(marginX, canvas.height);
-  ctx.stroke();
-
-  ctx.fillStyle = '#1B4F9C';
-  ctx.strokeStyle = '#1B4F9C';
-
-  if (side === 'left') {
-    ctx.font = '700 26px "Courier Prime", Georgia, serif';
-    ctx.fillText('OmniFlow // Privacy Boundary', 112, 118);
-
-    ctx.font = '500 19px "IBM Plex Mono", Consolas, monospace';
-    const notes = [
-      '1. Policy before prompts (Cerbos PDP)',
-      '2. MCP server runs --network=none',
-      '3. Frozen Pydantic BoundaryModel',
-      '4. Sealed test split scored ONCE',
-      '5. Recompute every report number',
-      '',
-      'Handwriting insight:',
-      '  Paper = Vision OCR (Scout 17B)',
-      '  Digital pad = BLE -> Skia -> ML Kit',
-      '',
-      'Open thread:',
-      '  Composition-aware photo CV',
-      '  Native iOS path for NEXO',
-    ];
-    notes.forEach((line, idx) => {
-      ctx.fillText(line, 112, 168 + idx * 44);
-    });
-  } else {
-    ctx.font = '700 25px "Courier Prime", Georgia, serif';
-    ctx.fillText('Trust Boundary Schematic', 108, 118);
-
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(120, 190, 220, 110);
-    ctx.strokeRect(120, 360, 220, 110);
-    ctx.strokeRect(430, 265, 220, 130);
-
+    const { lines, lineHeight } = layout();
+    ctx.fillStyle = '#132E66';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.save();
-    ctx.setLineDash([10, 8]);
-    ctx.strokeStyle = '#C8102E';
-    ctx.beginPath();
-    ctx.moveTo(385, 160);
-    ctx.lineTo(385, 530);
-    ctx.stroke();
+    ctx.translate(S / 2, S * 0.52);
+    ctx.rotate(-0.035);
+    lines.forEach((line, i) => ctx.fillText(line, 0, (i - (lines.length - 1) / 2) * lineHeight));
     ctx.restore();
+    tex.needsUpdate = true;
+  };
 
-    ctx.font = '600 17px "Cascadia Mono", Consolas, monospace';
-    ctx.fillText('MCP Vault', 142, 236);
-    ctx.fillText('0 raw rows out', 142, 270);
-    ctx.fillText('Verifier Gates', 142, 405);
-    ctx.fillText('57/57 checked', 142, 439);
-    ctx.fillText('LLM Planner', 452, 318);
-    ctx.fillText('schemas only', 452, 352);
-
-    ctx.beginPath();
-    ctx.moveTo(340, 245);
-    ctx.lineTo(426, 305);
-    ctx.moveTo(426, 355);
-    ctx.lineTo(340, 410);
-    ctx.stroke();
-
-    ctx.strokeRect(140, 580, 280, 180);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(233, 580);
-    ctx.lineTo(233, 760);
-    ctx.moveTo(326, 580);
-    ctx.lineTo(326, 760);
-    ctx.moveTo(140, 640);
-    ctx.lineTo(420, 640);
-    ctx.moveTo(140, 700);
-    ctx.lineTo(420, 700);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(326, 640, 14, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.font = '500 19px "IBM Plex Mono", Consolas, monospace';
-    ctx.fillText('Click notebook to read ->', 140, 845);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  draw();
+  document.fonts?.load(`700 64px ${HAND}`).then(draw, () => {});
   return tex;
 }
 
-export function createKeycapTexture(): THREE.CanvasTexture {
+export function createBadgeTexture(label: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#857D70';
+  ctx.font = '600 34px "IBM Plex Mono", Consolas, monospace';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 6, 34);
+  return toTexture(canvas);
+}
+
+// Equirectangular basketball: pebbled orange leather, two great-circle seams, two curved ones.
+export function createBasketballTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
-  canvas.height = 384;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#202124';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const rows = 5;
-  const cols = 15;
-  const padX = 16;
-  const padY = 16;
-  const cellW = (canvas.width - padX * 2) / cols;
-  const cellH = (canvas.height - padY * 2) / rows;
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      if (r === 4 && c >= 4 && c <= 9) {
-        if (c > 4) continue;
-        ctx.fillStyle = '#DCD6C9';
-        ctx.fillRect(padX + c * cellW + 3, padY + r * cellH + 3, cellW * 6 - 6, cellH - 6);
-        continue;
-      }
-      const isEsc = r === 0 && c === 0;
-      const isEnter = r === 2 && c === 13;
-      const isMod = c === 0 || c >= 13 || r === 4;
-      ctx.fillStyle = isEsc || isEnter ? '#1B4F9C' : isMod ? '#A9A295' : '#E2DCD0';
-      ctx.fillRect(padX + c * cellW + 3, padY + r * cellH + 3, cellW - 6, cellH - 6);
+  ctx.fillStyle = '#C0612B';
+  ctx.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 9000; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(60, 20, 0, 0.12)' : 'rgba(255, 190, 140, 0.08)';
+    ctx.fillRect((i * 151) % 1024, (i * 97) % 512, 2, 2);
+  }
+  ctx.strokeStyle = '#1d1410';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(0, 256);
+  ctx.lineTo(1024, 256);
+  for (const x of [256, 768]) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+  }
+  for (const cx of [0, 512, 1024]) {
+    for (let y = 0; y <= 512; y += 8) {
+      const x = cx + Math.sin((y / 512) * Math.PI) * 150 * (cx === 512 ? 1 : -1);
+      if (y === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
   }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
+  ctx.stroke();
+  return toTexture(canvas);
 }
-

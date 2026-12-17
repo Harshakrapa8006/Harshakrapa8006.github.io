@@ -253,39 +253,24 @@ try {
   await delay(900);
   const modeAfterLeave = await evalJs(`document.querySelector('.app-root')?.className`);
 
-  // 4. Open Field Notebook at 1280x720 (shorter laptop viewport -> verify zero HUD overlap)
+  // 4. Reader View -> Desktop & Mobile (390x844)
   await setViewport(1280, 720, false);
-  await evalJs(`Array.from(document.querySelectorAll('.sr-desk-actions button')).find(b => b.textContent.includes('Notebook'))?.click()`);
-  await snap('04-notebook-spread.png', 900);
-  const hudOverlapCheck = await evalJs(`(() => {
-    const hud = document.querySelector('.hud-overlay');
-    const toolbar = document.querySelector('.notebook-toolbar');
-    return {
-      hudHidden: hud ? getComputedStyle(hud).opacity === '0' && getComputedStyle(hud).visibility === 'hidden' : null,
-      toolbarTop: toolbar ? Math.round(toolbar.getBoundingClientRect().top) : null,
-      notebookText: document.querySelector('.notebook-overlay')?.innerText || ''
-    };
-  })()`);
-
-  // 5. Switch to Reader View via notebook toolbar button -> Desktop & Mobile (390x844)
-  await evalJs(`Array.from(document.querySelectorAll('.nb-action-btn')).find(b => b.textContent.includes('Reader View'))?.click()`);
+  await evalJs(`Array.from(document.querySelectorAll('.sr-desk-actions button')).find(b => b.textContent.includes('Reader View'))?.click()`);
   await delay(500);
   const readerOverflow = await evalJs('document.documentElement.scrollWidth > window.innerWidth');
 
   await setViewport(390, 844, true);
-  await snap('05-mobile-reader.png', 700);
+  await snap('04-mobile-reader.png', 700);
   const mobileOverflow = await evalJs('document.documentElement.scrollWidth > window.innerWidth');
 
   const bodyText = await evalJs('document.body.innerText');
   const hasPhoneLeak = /\+91\s?\d{5}/.test(bodyText || '');
-  const hasPropLabelLeak = /Uni-ball|Around My Desk|Around This Desk/i.test(bodyText || '') ||
-    /Uni-ball|Around My Desk|Around This Desk/i.test(hudOverlapCheck?.notebookText || '');
+  const hasPropLabelLeak = /Uni-ball|Around My Desk|Around This Desk/i.test(bodyText || '');
   const assetCheck = await evalJs(
     `(async () => {
-      const a = await fetch('/assets/omniflow-architecture-v6.png');
       const b = await fetch('/Krapa_Harsha_Vardhan_CV.pdf');
       const c = await fetch('/CNAME');
-      return { arch: a.status, pdf: b.status, cname: c.status };
+      return { pdf: b.status, cname: c.status };
     })()`,
     true
   );
@@ -301,8 +286,6 @@ try {
     activeWorkCheck,
     standbyVisible,
     modeAfterLeave,
-    hudHiddenInNotebook: hudOverlapCheck?.hudHidden,
-    notebookToolbarTop: hudOverlapCheck?.toolbarTop,
     readerOverflow,
     mobileOverflow,
     hasPhoneLeak,

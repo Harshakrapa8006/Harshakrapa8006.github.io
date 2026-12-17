@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DeskToast } from './components/DeskToast';
 import { HudOverlay, type OsAppId, type ShowcaseChapter, type ViewMode } from './components/HudOverlay';
 import { EditorialView } from './components/editorial/EditorialView';
-import { NotebookView } from './components/notebook/NotebookView';
 import { WorkstationOS, type MonitorPowerState } from './components/os/WorkstationOS';
 import { PORTFOLIO } from './data/portfolioData';
 import { DeskScene, type SceneCameraMode } from './scene/DeskScene';
@@ -32,7 +31,6 @@ function parseHashRoute(): {
   const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
   if (!hash) return {};
   if (hash === 'editorial' || hash === 'reader') return { mode: 'editorial' };
-  if (hash === 'notebook' || hash === 'sec-notebook') return { mode: 'notebook', section: '#sec-notebook' };
   if (hash === 'about' || hash === 'sec-about') {
     return { mode: 'workstation', app: 'showcase', chapter: 'about', section: '#sec-about' };
   }
@@ -70,13 +68,16 @@ export function App() {
     return initialRoute.mode ?? 'desk';
   });
   const [activeApp, setActiveApp] = useState<OsAppId>(initialRoute.app ?? 'showcase');
-  const [showcaseChapter, setShowcaseChapter] = useState<ShowcaseChapter>(initialRoute.chapter ?? 'about');
+  const [showcaseChapter, setShowcaseChapter] = useState<ShowcaseChapter>(initialRoute.chapter ?? 'home');
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     initialRoute.projectId ?? PORTFOLIO.projects[0].id
   );
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [freeCam, setFreeCam] = useState(false);
-  const [powerState, setPowerState] = useState<MonitorPowerState>('on');
+  // First visit to the desk: the monitor cold-boots while the camera settles in.
+  const [powerState, setPowerState] = useState<MonitorPowerState>(() =>
+    canUse3D && !initialRoute.mode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rebooting' : 'on'
+  );
+  const [flashKey, setFlashKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const rebootTimerRef = useRef<number | null>(null);
@@ -88,16 +89,11 @@ export function App() {
   const pointerFocusedMonitorRef = useRef(false);
 
   const modeRef = useRef<ViewMode>(mode);
-  const freeCamRef = useRef<boolean>(freeCam);
   const powerStateRef = useRef<MonitorPowerState>(powerState);
 
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
-
-  useEffect(() => {
-    freeCamRef.current = freeCam;
-  }, [freeCam]);
 
   useEffect(() => {
     powerStateRef.current = powerState;
@@ -125,7 +121,6 @@ export function App() {
       if (route.chapter) setShowcaseChapter(route.chapter);
       if (route.projectId) setSelectedProjectId(route.projectId);
       if (route.mode && canUse3D) {
-        if (route.mode !== 'desk') setFreeCam(false);
         setMode(route.mode);
       }
       if (route.section) {
@@ -145,6 +140,12 @@ export function App() {
       }, 60);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (powerStateRef.current === 'rebooting') {
+      rebootTimerRef.current = window.setTimeout(() => setPowerState('on'), 2100);
+    }
   }, []);
 
   useEffect(() => {
@@ -173,16 +174,14 @@ export function App() {
         setMode('editorial');
         return;
       }
-      if (next !== 'desk') {
-        setFreeCam(false);
-      } else {
+      if (next === 'desk') {
         pointerFocusedMonitorRef.current = false;
         const pt = lastPointerRef.current;
         if ((pt && isPointNearMonitor(pt.x, pt.y, 32)) || isPointerOnScreenRef.current) {
           suppressHoverUntilLeaveRef.current = true;
         }
       }
-      deskAudio.play(next === 'notebook' ? 'paper' : 'click');
+      deskAudio.play('click');
       setMode(next);
     },
     [canUse3D]
@@ -208,7 +207,7 @@ export function App() {
     deskAudio.play('powerdown');
     setPowerState('rebooting');
     setActiveApp('showcase');
-    setShowcaseChapter('about');
+    setShowcaseChapter('home');
     rebootTimerRef.current = window.setTimeout(() => {
       deskAudio.play('boot');
       setPowerState('on');
@@ -229,15 +228,14 @@ export function App() {
       window.clearTimeout(hoverOutTimerRef.current);
       hoverOutTimerRef.current = null;
     }
-    if (!canUse3D || freeCamRef.current || suppressHoverUntilLeaveRef.current) return;
+    if (!canUse3D || suppressHoverUntilLeaveRef.current) return;
     if (modeRef.current === 'desk' && !hoverInTimerRef.current) {
       hoverInTimerRef.current = window.setTimeout(() => {
         hoverInTimerRef.current = null;
-        if (freeCamRef.current || suppressHoverUntilLeaveRef.current || modeRef.current !== 'desk') return;
+        if (suppressHoverUntilLeaveRef.current || modeRef.current !== 'desk') return;
         pointerFocusedMonitorRef.current = true;
-        setFreeCam(false);
         setMode('workstation');
-      }, 80);
+      }, 220);
     }
   }, [canUse3D]);
 
@@ -255,9 +253,7 @@ export function App() {
         return;
       }
 
-      if (freeCamRef.current || modeRef.current === 'notebook') return;
-
-      if (modeRef.current === 'desk') {
+            if (modeRef.current === 'desk') {
         if (isPointNearMonitor(e.clientX, e.clientY, 0)) {
           isPointerOnScreenRef.current = true;
           if (!hoverInTimerRef.current) {
@@ -267,16 +263,14 @@ export function App() {
               if (
                 !pt ||
                 !isPointNearMonitor(pt.x, pt.y, 12) ||
-                freeCamRef.current ||
                 suppressHoverUntilLeaveRef.current ||
                 modeRef.current !== 'desk'
               ) {
                 return;
               }
               pointerFocusedMonitorRef.current = true;
-              setFreeCam(false);
               setMode('workstation');
-            }, 80);
+            }, 220);
           }
         } else {
           isPointerOnScreenRef.current = false;
@@ -301,7 +295,7 @@ export function App() {
             hoverOutTimerRef.current = null;
             const pt = lastPointerRef.current;
             if (!pt || isPointNearMonitor(pt.x, pt.y, 72)) return;
-            if (powerStateRef.current === 'rebooting' || freeCamRef.current) return;
+            if (powerStateRef.current === 'rebooting') return;
             const active = document.activeElement as HTMLElement | null;
             const editingInsideMonitor =
               active &&
@@ -324,16 +318,7 @@ export function App() {
     setSoundEnabled((prev) => {
       const next = !prev;
       deskAudio.setEnabled(next);
-      showToast(next ? 'Desk acoustics enabled — key & paper clicks' : 'Desk acoustics muted');
-      return next;
-    });
-  }, [showToast]);
-
-  const toggleFreeCam = useCallback(() => {
-    setFreeCam((prev) => {
-      const next = !prev;
-      deskAudio.play('click');
-      showToast(next ? 'Free Cam enabled — drag to orbit, scroll to zoom' : 'Camera anchored to desk');
+      showToast(next ? 'Sound on' : 'Sound off');
       return next;
     });
   }, [showToast]);
@@ -343,16 +328,16 @@ export function App() {
       if (target === 'workstation') {
         deskAudio.play('key');
         suppressHoverUntilLeaveRef.current = false;
-        setFreeCam(false);
         setMode('workstation');
       } else if (target === 'powerbutton') {
         handleTogglePowerButton();
-      } else if (target === 'notebook') {
-        deskAudio.play('paper');
-        setFreeCam(false);
-        setMode('notebook');
       } else if (target === 'dietcoke') {
         deskAudio.play('can');
+      } else if (target === 'basketball') {
+        deskAudio.play('bounce');
+      } else if (target === 'camera') {
+        deskAudio.play('shutter');
+        setFlashKey((k) => k + 1);
       } else if (target === 'earphones') {
         toggleSound();
       }
@@ -373,8 +358,19 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canUse3D, changeMode, effectiveMode]);
 
+  // Typing on the real keyboard while sat at HK-01 clicks the 3D one.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (modeRef.current === 'workstation' && !e.repeat && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) {
+        deskAudio.play('key');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const cameraMode: SceneCameraMode =
-    effectiveMode === 'workstation' || effectiveMode === 'notebook' ? effectiveMode : 'desk';
+    effectiveMode === 'workstation' ? effectiveMode : 'desk';
 
   return (
     <div className={`app-root mode-${effectiveMode}`}>
@@ -382,9 +378,7 @@ export function App() {
         <HudOverlay
           mode={effectiveMode}
           soundEnabled={soundEnabled}
-          freeCam={freeCam}
           onToggleSound={toggleSound}
-          onToggleFreeCam={toggleFreeCam}
           onBackToDesk={() => changeMode('desk')}
           onOpenEditorial={() => changeMode('editorial')}
         />
@@ -393,7 +387,6 @@ export function App() {
       {canUse3D && effectiveMode !== 'editorial' && (
         <DeskScene
           mode={cameraMode}
-          freeCam={freeCam}
           powerState={powerState}
           onSelectTarget={handleSelectObject}
           onOpenEditorial={() => changeMode('editorial')}
@@ -407,7 +400,6 @@ export function App() {
             onSelectApp={setActiveApp}
             onSelectChapter={setShowcaseChapter}
             onSelectProject={setSelectedProjectId}
-            onOpenNotebook={() => changeMode('notebook')}
             onOpenEditorial={() => changeMode('editorial')}
             onBackToDesk={() => changeMode('desk')}
             onBoot={handleBoot}
@@ -420,14 +412,6 @@ export function App() {
         </DeskScene>
       )}
 
-      {effectiveMode === 'notebook' && (
-        <NotebookView
-          onBackToDesk={() => changeMode('desk')}
-          onOpenEditorial={() => changeMode('editorial')}
-          onPageTurn={() => deskAudio.play('paper')}
-        />
-      )}
-
       {effectiveMode === 'editorial' && (
         <EditorialView
           isDesktop3D={canUse3D}
@@ -437,6 +421,7 @@ export function App() {
         />
       )}
 
+      {flashKey > 0 && <div key={flashKey} className="camera-flash" aria-hidden="true" />}
       <DeskToast message={toast} />
     </div>
   );

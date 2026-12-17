@@ -11,7 +11,7 @@ const POST_LINES = [
   'HK-01 WORKSTATION BIOS v2.6 — 32768 KB OK',
   'Display ........... Aperture Grille 1168x768 @ 60Hz',
   'Privacy Boundary .. MCP stdio (--network=none) SEALED',
-  'Mounting .......... D:\\harsha\\desk\\Showcase.exe',
+  'Mounting .......... D:\\harsha\\desk\\harsha.exe',
   'Booting HK/OS 2.6 ...',
 ];
 
@@ -23,7 +23,6 @@ interface WorkstationOSProps {
   onSelectApp: (app: OsAppId) => void;
   onSelectChapter: (chapter: ShowcaseChapter) => void;
   onSelectProject: (id: string) => void;
-  onOpenNotebook: () => void;
   onOpenEditorial: () => void;
   onBackToDesk: () => void;
   onBoot: () => void;
@@ -35,9 +34,9 @@ interface WorkstationOSProps {
 }
 
 const APP_TITLES: Record<OsAppId, string> = {
-  showcase: 'Showcase.exe — Krapa Harsha Vardhan',
-  terminal: 'pwsh.exe — HK/OS PowerShell',
-  resume: 'Resume.pdf — Curriculum Vitae',
+  showcase: 'harsha.exe',
+  terminal: 'pwsh.exe',
+  resume: 'resume.pdf',
 };
 
 function getIstTime() {
@@ -57,7 +56,6 @@ export function WorkstationOS({
   onSelectApp,
   onSelectChapter,
   onSelectProject,
-  onOpenNotebook,
   onOpenEditorial,
   onBackToDesk,
   onBoot,
@@ -196,7 +194,6 @@ export function WorkstationOS({
           <div className="os-menubar">
             <div className="os-menubar-left">
               <span className="os-brand">HK/OS 2.6</span>
-              <span className="os-active-label">{APP_TITLES[activeApp]}</span>
             </div>
             <div className="os-menubar-right">
               <span className="os-clock">IST {clock}</span>
@@ -240,16 +237,6 @@ export function WorkstationOS({
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                className="os-menubar-btn os-menubar-exit"
-                onClick={() => {
-                  onPlayClick();
-                  onBackToDesk();
-                }}
-              >
-                &lt;- Desk
-              </button>
             </div>
           </div>
 
@@ -261,19 +248,7 @@ export function WorkstationOS({
                 onClick={() => launchApp('showcase')}
               >
                 <span className="os-icon-glyph" aria-hidden="true">HK</span>
-                <span className="os-icon-name">Showcase</span>
-              </button>
-
-              <button
-                type="button"
-                className="os-icon-tile"
-                onClick={() => {
-                  onPlayClick();
-                  onOpenNotebook();
-                }}
-              >
-                <span className="os-icon-glyph os-icon-glyph-kraft" aria-hidden="true">NB</span>
-                <span className="os-icon-name">Notebook ↗</span>
+                <span className="os-icon-name">harsha.exe</span>
               </button>
 
               <button
@@ -291,7 +266,7 @@ export function WorkstationOS({
                 onClick={() => launchApp('resume')}
               >
                 <span className="os-icon-glyph" aria-hidden="true">CV</span>
-                <span className="os-icon-name">Resume</span>
+                <span className="os-icon-name">resume.pdf</span>
               </button>
             </aside>
 
@@ -328,7 +303,6 @@ export function WorkstationOS({
                   />
                 </div>
                 <span className="os-window-title">{APP_TITLES[activeApp]}</span>
-                <span className="os-window-drag-hint">drag titlebar</span>
               </div>
 
               <div className="os-window-body">
@@ -339,7 +313,6 @@ export function WorkstationOS({
                       selectedProjectId={selectedProjectId}
                       onSelectChapter={onSelectChapter}
                       onSelectProject={onSelectProject}
-                      onOpenNotebook={onOpenNotebook}
                       onNotify={onNotify}
                       onPlayClick={onPlayClick}
                     />
@@ -352,8 +325,8 @@ export function WorkstationOS({
                         onSelectChapter(chapter);
                         if (proj) onSelectProject(proj);
                       }}
-                      onOpenNotebook={onOpenNotebook}
                       onOpenEditorial={onOpenEditorial}
+                      onExit={onBackToDesk}
                       onReboot={onReboot}
                       onShutdown={onShutdown}
                     />

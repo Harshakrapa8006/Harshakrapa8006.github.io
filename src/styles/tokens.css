@@ -37,7 +37,6 @@
   --font-serif: 'Courier Prime', 'Courier New', Courier, monospace;
   --font-sans: 'IBM Plex Mono', 'Cascadia Mono', Consolas, ui-monospace, monospace;
   --font-mono: 'Cascadia Mono', 'IBM Plex Mono', Consolas, ui-monospace, monospace;
-  --font-hand: 'Caveat', cursive;
 
   /* Motion Curves (Emil Kowalski design-engineering system) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

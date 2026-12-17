@@ -7,181 +7,80 @@
 }
 
 .app-root.mode-desk,
-.app-root.mode-workstation,
-.app-root.mode-notebook {
+.app-root.mode-workstation {
   height: 100dvh;
   overflow: hidden;
 }
 
-.hud-btn:active,
+button.tape:active,
 .reader-link:active,
 .cv-btn:active,
 .btn-primary:active,
 .btn-outline:active,
 .os-icon-tile:active,
 .os-list-item:active,
-.nb-tab:active,
-.nb-back-btn:active,
 .project-pill:active,
 .os-menubar-btn:active {
   transform: scale(0.97);
 }
 
-/* ── Subtle Frosted Glass Corner HUD ──────────────────────────────────── */
+/* ── HUD: label-maker tape stuck in the corner ─────────────────────────── */
 
-.hud-overlay {
+.hud {
   position: fixed;
-  top: max(16px, env(safe-area-inset-top, 0px));
-  left: max(18px, env(safe-area-inset-left, 0px));
-  z-index: 55;
-  pointer-events: auto;
-  background: linear-gradient(
-    145deg,
-    rgba(252, 249, 243, 0.56) 0%,
-    rgba(244, 239, 229, 0.4) 100%
-  );
-  backdrop-filter: blur(14px) saturate(125%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
-  border: 1px solid rgba(255, 255, 255, 0.52);
-  border-radius: 10px;
-  box-shadow:
-    0 8px 28px rgba(24, 22, 18, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.62);
-  overflow: hidden;
-  transition:
-    opacity 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
+  top: 22px;
+  left: 26px;
+  z-index: 20;
+  display: grid;
+  justify-items: start;
+  gap: 6px;
 }
 
-.hud-accent-bar {
-  height: 2px;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    rgba(27, 79, 156, 0.78) 0%,
-    rgba(27, 79, 156, 0.5) 64%,
-    rgba(226, 164, 43, 0.85) 100%
-  );
-}
-
-.hud-body {
-  padding: 11px 14px 12px;
+.tape-row {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
+  gap: 6px;
 }
 
-.hud-identity {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.hud-overlay.is-notebook {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-8px);
-}
-
-.hud-overlay.is-workstation {
-  top: max(10px, env(safe-area-inset-top, 0px));
-  left: max(14px, env(safe-area-inset-left, 0px));
-  border-radius: 8px;
-}
-
-.hud-overlay.is-workstation .hud-identity {
-  display: none;
-}
-
-.hud-overlay.is-workstation .hud-body {
-  padding: 5px 7px;
-  flex-direction: row;
-  align-items: center;
-}
-
-.hud-overlay.is-workstation .hud-controls {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.hud-name {
+.tape {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 0.98rem;
-  font-weight: 700;
-  line-height: 1.18;
-  letter-spacing: -0.01em;
-  color: #18191b;
+  padding: 6px 9px 5px;
+  border: 0;
+  border-radius: 2px;
+  background: #171717;
+  color: #f1efea;
+  font: 700 11px/1 var(--font-serif);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  /* Embossed letters on glossy tape. */
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 -1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
-.hud-role {
-  margin: 2px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  color: rgba(34, 32, 29, 0.8);
+.hud > .tape:nth-child(1) { transform: rotate(-0.5deg); }
+.hud > .tape:nth-child(2) { transform: rotate(0.35deg); }
+
+button.tape {
+  cursor: pointer;
+  transition: background 160ms var(--ease-out), color 160ms var(--ease-out);
 }
 
-.hud-clock {
-  margin: 3px 0 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.69rem;
-  color: rgba(52, 48, 43, 0.76);
+button.tape[aria-pressed='true'] {
+  color: #ffd9a8;
 }
 
-.hud-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent-yellow);
-  box-shadow: 0 0 0 2px rgba(226, 164, 43, 0.22);
-  flex-shrink: 0;
-}
-
-.hud-controls {
-  padding-top: 8px;
-  border-top: 1px solid rgba(38, 37, 35, 0.09);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.hud-btn {
-  padding: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  color: #1c1d1f;
-  background: rgba(255, 255, 255, 0.48);
-  border: 1px solid rgba(38, 37, 35, 0.16);
-  border-radius: 6px;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease,
-    transform 120ms var(--ease-out);
-}
-
-.hud-btn.is-active {
-  background: rgba(226, 164, 43, 0.22);
-  color: #18191b;
-  border-color: rgba(181, 125, 20, 0.55);
-}
-
-.hud-btn-primary {
-  background: rgba(27, 79, 156, 0.88);
-  color: #faf7f0;
-  border-color: rgba(27, 79, 156, 0.95);
+button.tape:focus-visible {
+  outline: 2px solid var(--ink-uniball);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hud-btn:not(.is-active):not(.hud-btn-primary):hover {
-    background: rgba(255, 255, 255, 0.78);
-    border-color: rgba(27, 79, 156, 0.4);
+  button.tape:hover {
+    background: #2b2b2a;
   }
+}
+
+.tape-back {
+  background: var(--ink-uniball);
 }
 
 /* ── 3D Desk Stage ────────────────────────────────────────────────────── */
@@ -224,11 +123,6 @@
   overflow: hidden;
   backface-visibility: hidden;
   user-select: none;
-}
-
-.app-root.mode-notebook .css3d-screen-surface,
-.desk-stage.is-freecam .css3d-screen-surface {
-  pointer-events: none;
 }
 
 .desk-whisper {
@@ -283,7 +177,7 @@
   font-size: 0.75rem;
 }
 
-/* ── Mode 2: HK/OS Workstation Live Screen & Notebook Overlay ─────────── */
+/* ── Mode 2: HK/OS Workstation Live Screen ─────────── */
 
 @keyframes overlayReveal {
   from {
@@ -331,20 +225,6 @@
   100% {
     opacity: 0;
   }
-}
-
-.notebook-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 22px 24px 20px;
-  background: rgba(22, 20, 18, 0.44);
-  backdrop-filter: blur(4px);
-  animation: overlayReveal 220ms var(--ease-out) both;
 }
 
 .monitor-live-screen {
@@ -596,11 +476,6 @@
 .os-icon-tile.is-selected .os-icon-glyph {
   background: var(--ink-uniball);
   color: var(--os-surface);
-}
-
-.os-icon-glyph-kraft {
-  background: var(--kraft-cover);
-  color: var(--paper-ruled);
 }
 
 .os-icon-name {
@@ -939,48 +814,6 @@
   }
 }
 
-.diagram-frame {
-  margin: 18px 0 20px;
-  border: 1px solid var(--os-border);
-  background: #fff;
-}
-
-.diagram-head {
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--os-canvas);
-  border-bottom: 1px solid var(--os-rule);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--os-muted);
-}
-
-.text-btn {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-uniball);
-  text-decoration: underline;
-}
-
-.diagram-scroll {
-  overflow: auto;
-  max-height: 360px;
-  padding: 10px;
-}
-
-.diagram-scroll img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.diagram-scroll.is-zoomed img {
-  width: 155%;
-  max-width: none;
-}
-
 .boundary-panel {
   margin: 16px 0 20px;
   border: 1px solid var(--os-border);
@@ -1234,39 +1067,6 @@
   font-size: 0.8rem;
 }
 
-.mailto-form {
-  margin-top: 18px;
-  padding: 18px;
-  border: 1px solid var(--os-border);
-  background: var(--os-canvas);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-width: 620px;
-}
-
-.mailto-form h3 {
-  margin: 0;
-  font-size: 0.96rem;
-}
-
-.field-label {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-}
-
-.field-label input,
-.field-label textarea {
-  padding: 9px 10px;
-  border: 1px solid var(--os-border);
-  background: var(--os-surface);
-  color: var(--os-ink);
-  resize: vertical;
-}
-
 .terminal-pane {
   flex: 1;
   min-height: 0;
@@ -1284,7 +1084,7 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .terminal-line {
@@ -1312,214 +1112,6 @@
   color: #faf7f0;
   font-family: var(--font-mono);
   font-size: 16px;
-}
-
-/* ── Mode 3: Eco-Brown Single-Ruled Notebook ──────────────────────────── */
-
-.notebook-toolbar {
-  width: min(1140px, 94vw);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.notebook-overlay .notebook-toolbar {
-  padding: 7px 10px;
-  background: linear-gradient(
-    145deg,
-    rgba(252, 249, 243, 0.58) 0%,
-    rgba(244, 239, 229, 0.42) 100%
-  );
-  backdrop-filter: blur(14px) saturate(125%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
-  border: 1px solid rgba(255, 255, 255, 0.46);
-  border-radius: 10px;
-  box-shadow:
-    0 8px 28px rgba(16, 15, 13, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
-.notebook-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.notebook-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.nb-tab,
-.nb-action-btn,
-.nb-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(38, 37, 35, 0.18);
-  border-radius: 6px;
-  transition: background-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out);
-}
-
-.nb-tab.is-active {
-  background: rgba(27, 79, 156, 0.9);
-  border-color: rgba(27, 79, 156, 0.95);
-  color: var(--os-surface);
-}
-
-.nb-tab.is-active .nb-tab-idx {
-  color: #ffd36e;
-  font-weight: 700;
-}
-
-.nb-back-btn {
-  background: rgba(27, 79, 156, 0.9);
-  border-color: rgba(27, 79, 156, 0.95);
-  color: var(--os-surface);
-}
-
-.kraft-cover {
-  width: min(1140px, 94vw);
-  max-height: calc(100dvh - 104px);
-  overflow-y: auto;
-  padding: 14px;
-  background: var(--kraft-cover);
-  border: 2px solid #59432b;
-  border-radius: 6px;
-  box-shadow: 0 22px 50px rgba(24, 21, 18, 0.38);
-}
-
-.notebook-embedded .notebook-toolbar {
-  width: 100%;
-}
-
-.notebook-embedded .kraft-cover {
-  width: 100%;
-  max-height: none;
-}
-
-.notebook-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr);
-  background: #e6decb;
-  border: 1px solid #8a7b67;
-  animation: paneSlideFade 220ms var(--ease-out) both;
-}
-
-.notebook-crease {
-  background: linear-gradient(90deg, rgba(64, 48, 30, 0.24), rgba(64, 48, 30, 0.06), rgba(64, 48, 30, 0.24));
-}
-
-.ruled-page {
-  position: relative;
-  padding: 24px 26px 26px 58px;
-  background-color: var(--paper-ruled);
-  background-image:
-    linear-gradient(
-      90deg,
-      transparent 44px,
-      rgba(217, 138, 124, 0.65) 44px,
-      rgba(217, 138, 124, 0.65) 45.5px,
-      transparent 45.5px
-    ),
-    repeating-linear-gradient(
-      180deg,
-      transparent 0px,
-      transparent 29px,
-      var(--paper-line) 29px,
-      var(--paper-line) 30px
-    );
-  background-position: 0 0, 0 22px;
-  color: var(--ink-uniball);
-}
-
-.page-header-row {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-uniball);
-  opacity: 0.85;
-  margin-bottom: 10px;
-}
-
-.ink-title {
-  margin: 0;
-  font-family: var(--font-hand);
-  font-size: 2rem;
-  line-height: 1.08;
-  color: var(--ink-uniball);
-}
-
-.ink-subtitle {
-  margin: 6px 0 14px;
-  font-size: 0.86rem;
-  color: var(--ink-uniball);
-  opacity: 0.88;
-}
-
-.ink-subheading {
-  margin: 12px 0 8px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--ink-uniball);
-}
-
-.ink-list {
-  margin: 0;
-  padding-left: 18px;
-}
-
-.ink-list li {
-  margin-bottom: 10px;
-  font-size: 0.84rem;
-  line-height: 1.58;
-  color: var(--ink-uniball);
-}
-
-.ink-margin-note {
-  margin: 16px 0 0;
-  padding-top: 8px;
-  border-top: 1px dashed rgba(27, 79, 156, 0.35);
-  font-family: var(--font-hand);
-  font-size: 1.25rem;
-  color: var(--ink-uniball);
-}
-
-.ink-diagram-box {
-  margin: 10px 0 14px;
-  padding: 10px;
-  border: 1px solid rgba(27, 79, 156, 0.28);
-  background: rgba(255, 255, 255, 0.42);
-}
-
-.ink-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.ink-caption {
-  margin: 8px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-uniball);
-}
-
-.ink-closing {
-  margin: 14px 0 6px;
-  font-family: var(--font-hand);
-  font-size: 1.38rem;
-  line-height: 1.25;
-  color: var(--ink-uniball);
 }
 
 /* ── Mode 4: Reader View & Mobile Experience ──────────────────────────── */
@@ -1808,31 +1400,373 @@
   .os-scroll-pane {
     padding: 18px 16px;
   }
+}
 
-  .notebook-spread {
-    grid-template-columns: 1fr;
-  }
+/* Scene fades in on its first rendered frame instead of popping. */
+.desk-stage {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
 
-  .notebook-crease {
-    height: 6px;
-  }
+.desk-stage.is-ready {
+  opacity: 1;
+}
 
-  .ruled-page {
-    padding: 18px 16px 20px 46px;
-    background-image:
-      linear-gradient(
-        90deg,
-        transparent 34px,
-        rgba(217, 138, 124, 0.65) 34px,
-        rgba(217, 138, 124, 0.65) 35.5px,
-        transparent 35.5px
-      ),
-      repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        transparent 29px,
-        var(--paper-line) 29px,
-        var(--paper-line) 30px
-      );
+.camera-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: #fffdf7;
+  opacity: 0;
+  animation: camera-flash 420ms ease-out;
+}
+
+@keyframes camera-flash {
+  8% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camera-flash { display: none; }
+  .desk-stage { transition: none; }
+}
+
+/* Curation notes: the same pen as the sticky notes on the desk. */
+.case-why {
+  margin: 10px 0 14px;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.32rem;
+  line-height: 1.25;
+  color: #1b3f86;
+  transform: rotate(-0.6deg);
+  transform-origin: left center;
+}
+
+.case-why span {
+  font-size: 0.95rem;
+  opacity: 0.62;
+  margin-right: 4px;
+}
+
+.case-mypart {
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--ink-uniball);
+  background: rgba(44, 88, 160, 0.05);
+  font-size: 0.92em;
+  line-height: 1.6;
+}
+
+.case-mypart strong {
+  margin-right: 6px;
+}
+
+/* Soft vignette over the 3D scene, under the live screen. */
+.desk-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(18, 16, 13, 0.26) 100%);
+}
+
+.terminal-line.is-cmd { color: #9fc0f5; margin-top: 8px; }
+.terminal-line.is-err { color: #a03a2a; }
+.terminal-line.is-dim { opacity: 0.62; }
+
+/* Focusing a field inside the 3D monitor made the browser scroll these hidden-overflow
+   wrappers to "reveal" the caret, sliding the whole screen inside the bezel. clip can't scroll. */
+.desk-css3d-host,
+.desk-css3d-host > div,
+.css3d-screen-surface {
+  overflow: clip !important;
+}
+
+/* Native carets render as huge blocks under the CSS3D transform; hide them on the monitor. */
+.css3d-screen-surface input,
+.css3d-screen-surface textarea {
+  caret-color: transparent;
+}
+
+.terminal-input-row {
+  position: relative;
+}
+
+.terminal-typed {
+  flex: 1;
+  white-space: pre;
+  overflow: hidden;
+  color: #faf7f0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.terminal-input-row .terminal-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: #faf7f0;
+  opacity: 0.3;
+}
+
+.terminal-input-row:focus-within .terminal-cursor {
+  opacity: 1;
+  animation: terminal-blink 1.06s steps(1) infinite;
+}
+
+@keyframes terminal-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-input-row:focus-within .terminal-cursor { animation: none; }
+}
+
+/* ── About: fewer boxes, quieter rhythm ─────────────────────────────── */
+.about-tagline {
+  margin: 6px 0 18px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--os-muted);
+}
+
+.profile-block {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--os-rule);
+}
+
+.profile-block > .pane-kicker {
+  margin-bottom: 12px;
+}
+
+.edu-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.edu-row h4 {
+  margin: 0 0 4px;
+  font-size: 0.96rem;
+}
+
+.edu-cgpa {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.profile-block .toolbox-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  margin-top: 0;
+}
+
+.profile-block .leadership-grid {
+  margin-top: 0;
+  gap: 18px 28px;
+}
+
+.profile-block .toolbox-card,
+.profile-block .mini-card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.profile-block .toolbox-card h4 {
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: var(--os-muted);
+}
+
+@media (max-width: 640px) {
+  .profile-block .toolbox-grid { grid-template-columns: 1fr; }
+  .edu-row { flex-direction: column; gap: 4px; }
+}
+
+
+/* ── harsha.exe home: a centered title page ─────────────────────────── */
+.os-split.is-home {
+  grid-template-columns: 1fr;
+}
+
+.os-split.is-home .os-sidebar {
+  display: none;
+}
+
+.home-landing {
+  min-height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 40px 24px 60px;
+}
+
+.home-landing h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 3.4rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.home-role {
+  margin: 10px 0 0;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+
+.home-hand {
+  margin: 14px 0 0;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: #1b3f86;
+  transform: rotate(-1.5deg);
+}
+
+.home-nav {
+  margin-top: 46px;
+  display: flex;
+  gap: 30px;
+}
+
+.home-nav button {
+  padding: 2px 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-uniball);
+  border-bottom: 2px solid currentColor;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-nav button:hover {
+    color: var(--os-ink);
   }
 }
+
+/* ── About as a story ───────────────────────────────────────────────── */
+.story {
+  max-width: 720px;
+}
+
+.story p {
+  margin: 0 0 12px;
+  line-height: 1.75;
+}
+
+.story-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.story-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 3.2rem;
+  line-height: 1;
+}
+
+.story-sub {
+  margin: 6px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.resume-callout {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--os-ink);
+  box-shadow: 3px 3px 0 var(--os-ink);
+  background: var(--os-surface);
+  color: var(--os-ink);
+  text-decoration: none;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .resume-callout:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--os-ink);
+  }
+}
+
+.resume-callout:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--os-ink);
+}
+
+.resume-callout strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+
+.resume-callout-link {
+  color: var(--ink-uniball);
+  text-decoration: underline;
+}
+
+.story-section {
+  margin-top: 12px;
+}
+
+.story-section h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+}
+
+.pull-quote {
+  margin: 34px auto 6px;
+  max-width: 82%;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.3;
+  color: #1b3f86;
+}
+
+.story-closing {
+  margin: 34px auto 0;
+  max-width: 88%;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .home-nav { flex-wrap: wrap; justify-content: center; gap: 18px; }
+}
+
+
+/* .story p was overriding these and adding loose leading under the title. */
+.story .story-sub { margin: 4px 0 0; line-height: 1.3; }
+.story .resume-callout strong, .story .resume-callout-link { line-height: 1.4; }

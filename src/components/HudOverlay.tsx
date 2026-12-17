@@ -1,97 +1,55 @@
 import { useEffect, useState } from 'react';
 import { PORTFOLIO } from '../data/portfolioData';
 
-export type ViewMode = 'desk' | 'workstation' | 'notebook' | 'editorial';
+export type ViewMode = 'desk' | 'workstation' | 'editorial';
 export type OsAppId = 'showcase' | 'terminal' | 'resume';
-export type ShowcaseChapter = 'about' | 'experience' | 'work' | 'contact';
+export type ShowcaseChapter = 'home' | 'about' | 'experience' | 'work' | 'contact';
 
 interface HudOverlayProps {
   mode: Exclude<ViewMode, 'editorial'>;
   soundEnabled: boolean;
-  freeCam: boolean;
   onToggleSound: () => void;
-  onToggleFreeCam: () => void;
   onBackToDesk: () => void;
   onOpenEditorial: () => void;
 }
 
-function getIstClockSeconds() {
-  return new Intl.DateTimeFormat('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-    timeZone: 'Asia/Kolkata',
-  }).format(new Date());
-}
+const hydTime = () =>
+  new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date());
 
-export function HudOverlay({
-  mode,
-  soundEnabled,
-  freeCam,
-  onToggleSound,
-  onToggleFreeCam,
-  onBackToDesk,
-  onOpenEditorial,
-}: HudOverlayProps) {
-  const [clock, setClock] = useState(getIstClockSeconds);
+// Label-maker tape stuck in the corner: who, what, local time, and the only two controls.
+// At the monitor it shrinks to the way back, so it never covers the screen.
+export function HudOverlay({ mode, soundEnabled, onToggleSound, onBackToDesk, onOpenEditorial }: HudOverlayProps) {
+  const [time, setTime] = useState(hydTime);
 
   useEffect(() => {
-    const id = window.setInterval(() => setClock(getIstClockSeconds()), 1000);
+    const id = window.setInterval(() => setTime(hydTime()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  const hidden = mode === 'notebook';
-  const tab = hidden ? -1 : undefined;
+  if (mode !== 'desk') {
+    return (
+      <aside className="hud" aria-label="Site controls">
+        <button type="button" className="tape tape-back" onClick={onBackToDesk}>
+          ← desk · esc
+        </button>
+      </aside>
+    );
+  }
 
   return (
-    <aside
-      className={`hud-overlay is-${mode}`}
-      aria-label="Workspace HUD"
-      aria-hidden={hidden || undefined}
-    >
-      <div className="hud-accent-bar" aria-hidden="true" />
-
-      <div className="hud-body">
-        <div className="hud-identity">
-          <p className="hud-name">{PORTFOLIO.owner.name}</p>
-          <p className="hud-role">Software &amp; Applied AI Engineer</p>
-          <p className="hud-clock">
-            <span className="hud-status-dot" aria-hidden="true" />
-            <span>IST {clock} · Hyderabad</span>
-          </p>
-        </div>
-
-        <div className="hud-controls">
-          {mode !== 'desk' && (
-            <button type="button" className="hud-btn hud-btn-primary" tabIndex={tab} onClick={onBackToDesk}>
-              &lt;- Step Back (Esc)
-            </button>
-          )}
-          <button
-            type="button"
-            className={`hud-btn ${soundEnabled ? 'is-active' : ''}`}
-            aria-pressed={soundEnabled}
-            tabIndex={tab}
-            onClick={onToggleSound}
-          >
-            Audio: {soundEnabled ? 'On' : 'Off'}
-          </button>
-          {mode === 'desk' && (
-            <button
-              type="button"
-              className={`hud-btn ${freeCam ? 'is-active' : ''}`}
-              aria-pressed={freeCam}
-              tabIndex={tab}
-              onClick={onToggleFreeCam}
-            >
-              Free Cam: {freeCam ? 'On' : 'Off'}
-            </button>
-          )}
-          <button type="button" className="hud-btn" tabIndex={tab} onClick={onOpenEditorial}>
-            Reader View
-          </button>
-        </div>
+    <aside className="hud" aria-label="Site controls">
+      <p className="tape">{PORTFOLIO.owner.name}</p>
+      <p className="tape">{PORTFOLIO.owner.roleLine}</p>
+      <div className="tape-row">
+        <p className="tape" aria-label={`Hyderabad time ${time}`}>
+          HYD {time}
+        </p>
+        <button type="button" className="tape" aria-pressed={soundEnabled} onClick={onToggleSound}>
+          sound {soundEnabled ? 'on' : 'off'}
+        </button>
+        <button type="button" className="tape" onClick={onOpenEditorial}>
+          reader
+        </button>
       </div>
     </aside>
   );

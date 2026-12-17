@@ -6,7 +6,7 @@ Personal portfolio website of **Krapa Harsha Vardhan** — an interactive 3D wor
 
 ## What's inside
 
-- **3D Studio Desk** — a Three.js workspace with a live `HK/OS` monitor, CRT power switch and a field notebook
+- **3D Studio Desk** — a Three.js workspace with a live `HK/OS` monitor and CRT power switch
 - **HK/OS Workstation** — a draggable desktop window holding About, Experience, Selected Work and Contact chapters, plus a downloadable CV
 - **Editorial Reader** — a responsive, mobile-friendly reading view with automatic fallback when 3D isn't available
 

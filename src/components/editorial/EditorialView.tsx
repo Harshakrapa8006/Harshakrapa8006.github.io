@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { PORTFOLIO } from '../../data/portfolioData';
-import { NotebookView } from '../notebook/NotebookView';
 import { ExperienceCard, ProfileSummaryBlocks, ProjectDetail } from '../shared/PortfolioSections';
 
 interface EditorialViewProps {
@@ -14,7 +13,6 @@ const READER_NAV = [
   ['#sec-about', 'About'],
   ['#sec-experience', 'Experience'],
   ['#sec-work', 'Work'],
-  ['#sec-notebook', 'Notebook'],
   ['#sec-contact', 'Contact'],
 ] as const;
 
@@ -24,7 +22,10 @@ export function EditorialView({
   onNotify,
   onPlayClick,
 }: EditorialViewProps) {
-  const [selectedProjectId, setSelectedProjectId] = useState<string>(PORTFOLIO.projects[0].id);
+  // Deep links like #work/gradeai open that project.
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(
+    () => PORTFOLIO.projects.find((p) => window.location.hash.endsWith(`/${p.id}`))?.id ?? PORTFOLIO.projects[0].id
+  );
   const activeProject =
     PORTFOLIO.projects.find((p) => p.id === selectedProjectId) ?? PORTFOLIO.projects[0];
 
@@ -88,7 +89,7 @@ export function EditorialView({
               <h1 className="ed-title">{PORTFOLIO.owner.name}</h1>
               <p className="ed-headline">{PORTFOLIO.about.headline}</p>
               <div className="ed-bio">
-                {PORTFOLIO.about.paragraphs.map((p) => (
+                {[PORTFOLIO.about.intro, ...PORTFOLIO.about.sections.flatMap((sec) => sec.paragraphs), PORTFOLIO.about.closing].map((p) => (
                   <p key={p}>{p}</p>
                 ))}
               </div>
@@ -128,8 +129,8 @@ export function EditorialView({
 
           <section className="ed-section">
             <header className="ed-section-head">
-              <p className="pane-kicker">01 · Baseline &amp; Toolbox</p>
-              <h2>Education, Skills &amp; Campus</h2>
+              <p className="pane-kicker">01 · Background</p>
+              <h2>Education, tools &amp; campus</h2>
             </header>
             <ProfileSummaryBlocks />
           </section>
@@ -148,8 +149,8 @@ export function EditorialView({
 
           <section id="sec-work" className="ed-section">
             <header className="ed-section-head">
-              <p className="pane-kicker">03 · Things I&apos;ve Built</p>
-              <h2>Selected Systems &amp; Projects</h2>
+              <p className="pane-kicker">03 · Selected work</p>
+              <h2>Four things I&apos;d happily walk you through</h2>
             </header>
 
             <div className="ed-work-box">
@@ -167,7 +168,7 @@ export function EditorialView({
                     }}
                   >
                     <span>0{idx + 1}</span>
-                    <span>{p.id === 'gradeai' ? 'GradeAI RAG' : p.id === 'fastag' ? 'FASTag CV' : p.title}</span>
+                    <span>{p.title}</span>
                   </button>
                 ))}
               </div>
@@ -176,20 +177,12 @@ export function EditorialView({
             </div>
           </section>
 
-          <section id="sec-notebook" className="ed-section">
-            <header className="ed-section-head">
-              <p className="pane-kicker">04 · Field Notes &amp; Workbench</p>
-              <h2>Field Notes &amp; Sketches</h2>
-            </header>
-            <NotebookView embedded onPageTurn={onPlayClick} />
-          </section>
-
           <section id="sec-contact" className="ed-section ed-contact-footer">
             <div>
-              <p className="pane-kicker">05 · Leave a Note</p>
+              <p className="pane-kicker">04 · Leave a Note</p>
               <h2>Get in touch</h2>
               <p className="pane-lead">
-                Email is the fastest way to reach me—happy to chat about systems engineering, applied AI, mobile/iOS work, or anything in my notebook.
+                Email is the fastest way to reach me—happy to chat about systems engineering, applied AI, mobile/iOS work,.
               </p>
               <div className="case-actions">
                 <a className="btn-primary" href={`mailto:${PORTFOLIO.owner.email}`}>

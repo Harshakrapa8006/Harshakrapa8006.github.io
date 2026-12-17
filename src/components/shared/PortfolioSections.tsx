@@ -3,7 +3,6 @@ import { PORTFOLIO, type ExperienceEntry, type ProjectEntry } from '../../data/p
 
 export function ProjectDetail({ project }: { project: ProjectEntry }) {
   const [omniTab, setOmniTab] = useState<'implemented' | 'proposed'>('implemented');
-  const [zoomDiagram, setZoomDiagram] = useState(false);
 
   return (
     <article className="case-body">
@@ -13,41 +12,30 @@ export function ProjectDetail({ project }: { project: ProjectEntry }) {
       </div>
       <h3 className="case-title">{project.title}</h3>
       <p className="case-subtitle">{project.subtitle}</p>
-      <blockquote className="case-hook">“{project.hook}”</blockquote>
+      <p className="case-why">
+        <span>why it's here</span> {project.why}
+      </p>
       <p className="case-summary">{project.summary}</p>
-
-      {(project.repoUrl || project.liveUrl) && (
-        <div className="case-actions">
-          {project.repoUrl && (
-            <a className="btn-outline" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-              Source Repository ↗
-            </a>
-          )}
-          {project.liveUrl && (
-            <a className="btn-primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-              Live Deployment ↗
-            </a>
-          )}
-        </div>
+      {project.myPart && (
+        <p className="case-mypart">
+          <strong>My part</strong> {project.myPart}
+        </p>
       )}
 
-      {project.diagramPath && (
-        <div className="diagram-frame">
-          <div className="diagram-head">
-            <span>Architecture Schematic (Verified Stage 1 + Proposed Stage 2)</span>
-            <button type="button" className="text-btn" onClick={() => setZoomDiagram((z) => !z)}>
-              {zoomDiagram ? 'Fit width' : 'Inspect full scale'}
-            </button>
-          </div>
-          <div className={`diagram-scroll ${zoomDiagram ? 'is-zoomed' : ''}`}>
-            <img
-              src={project.diagramPath}
-              alt="OmniFlow privacy boundary and isolated MCP server architecture diagram"
-              decoding="async"
-            />
-          </div>
-        </div>
-      )}
+      <div className="case-actions">
+        {project.repoUrl ? (
+          <a className="btn-outline" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+            Source ↗
+          </a>
+        ) : (
+          <span className="tag">Private repo · walkthrough on request</span>
+        )}
+        {project.liveUrl && (
+          <a className="btn-primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+            Live site ↗
+          </a>
+        )}
+      </div>
 
       {project.implementedVsProposed && (
         <div className="boundary-panel">
@@ -59,7 +47,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry }) {
               className={`boundary-tab ${omniTab === 'implemented' ? 'is-active' : ''}`}
               onClick={() => setOmniTab('implemented')}
             >
-              Implemented (Stage 1 / v0.2)
+              Built · Stage 1
             </button>
             <button
               type="button"
@@ -68,7 +56,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry }) {
               className={`boundary-tab ${omniTab === 'proposed' ? 'is-active' : ''}`}
               onClick={() => setOmniTab('proposed')}
             >
-              Proposed &amp; Evolving (v2.0)
+              Designing · v2
             </button>
           </div>
           <ul key={omniTab} className="detail-list boundary-list-anim">
@@ -136,53 +124,61 @@ export function ExperienceCard({ exp }: { exp: ExperienceEntry }) {
 }
 
 export function ProfileSummaryBlocks() {
+  const edu = PORTFOLIO.education;
   return (
     <>
-      <div className="dossier-grid">
-        <article className="mini-card">
-          <p className="pane-kicker">Education</p>
-          <h4>{PORTFOLIO.education.degree}</h4>
-          <p className="mini-meta">{PORTFOLIO.education.institute}</p>
-          <p className="edu-stats">
-            <span>{PORTFOLIO.education.period}</span>
-            <strong>CGPA {PORTFOLIO.education.cgpa}</strong>
-          </p>
-        </article>
-
-        <article className="mini-card">
-          <p className="pane-kicker">Achievements &amp; Certifications</p>
-          <ul className="detail-list">
-            {PORTFOLIO.achievements.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </article>
-      </div>
-
-      <div className="toolbox-grid">
-        {PORTFOLIO.toolbox.map((group) => (
-          <div key={group.group} className="toolbox-card">
-            <h4>{group.group}</h4>
-            <div className="stack-row">
-              {group.items.map((item) => (
-                <span key={item} className="stack-chip">
-                  {item}
-                </span>
-              ))}
-            </div>
+      <section className="profile-block">
+        <p className="pane-kicker">Education</p>
+        <div className="edu-row">
+          <div>
+            <h4>{edu.degree}</h4>
+            <p className="mini-meta">
+              {edu.institute} · {edu.period}
+            </p>
           </div>
-        ))}
-      </div>
+          <strong className="edu-cgpa">CGPA {edu.cgpa}</strong>
+        </div>
+      </section>
 
-      <div className="leadership-grid">
-        {PORTFOLIO.leadership.map((item) => (
-          <article key={item.title} className="mini-card">
-            <h4>{item.title}</h4>
-            <p className="mini-meta">{item.org}</p>
-            <p className="mini-copy">{item.detail}</p>
-          </article>
-        ))}
-      </div>
+      <section className="profile-block">
+        <p className="pane-kicker">Tools</p>
+        <div className="toolbox-grid">
+          {PORTFOLIO.toolbox.map((group) => (
+            <div key={group.group} className="toolbox-card">
+              <h4>{group.group}</h4>
+              <div className="stack-row">
+                {group.items.map((item) => (
+                  <span key={item} className="stack-chip">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="profile-block">
+        <p className="pane-kicker">Campus</p>
+        <div className="leadership-grid">
+          {PORTFOLIO.leadership.map((item) => (
+            <article key={item.title} className="mini-card">
+              <h4>{item.title}</h4>
+              <p className="mini-meta">{item.org}</p>
+              <p className="mini-copy">{item.detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="profile-block">
+        <p className="pane-kicker">Achievements</p>
+        <ul className="detail-list">
+          {PORTFOLIO.achievements.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
