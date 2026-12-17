@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { PORTFOLIO } from '../../data/portfolioData';
-import type { OsAppId, ShowcaseChapter } from '../HudOverlay';
+import type { OsAppId, ShowcaseChapter } from '../../types';
 import { ProfileSummaryBlocks } from '../shared/PortfolioSections';
 import { ShowcaseApp } from './ShowcaseApp';
 import { TerminalApp } from './TerminalApp';
@@ -197,6 +197,16 @@ export function WorkstationOS({
             </div>
             <div className="os-menubar-right">
               <span className="os-clock">IST {clock}</span>
+              <button
+                type="button"
+                className="os-menubar-btn"
+                onClick={() => {
+                  onPlayClick();
+                  onOpenEditorial();
+                }}
+              >
+                Reader
+              </button>
               <div className="os-power-wrap" ref={powerWrapRef}>
                 <button
                   type="button"

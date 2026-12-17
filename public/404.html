@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f0e6" />
+    <meta name="robots" content="noindex" />
+    <title>404 · krapaharsha.me</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f4f0e6;
+        color: #18191b;
+        font-family: 'Courier Prime', 'IBM Plex Mono', Consolas, monospace;
+        font-size: clamp(14px, 3.6vw, 18px);
+        line-height: 1.7;
+      }
+      main { width: min(100%, 36em); }
+      p { margin: 0; overflow-wrap: anywhere; }
+      .prompt { color: #1b4f9c; }
+      .err { font-weight: 700; }
+      a {
+        display: inline-block;
+        margin-top: 1em;
+        color: #1b4f9c;
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+      a:focus-visible { outline: 2px solid #1b4f9c; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="prompt">PS D:\harsha\desk&gt; cd <span id="path">?</span></p>
+      <p class="err">segmentation fault (core dumped)</p>
+      <p>this page fails closed.</p>
+      <a href="/">cd ~</a>
+    </main>
+    <script>
+      document.getElementById('path').textContent = location.pathname || '?';
+    </script>
+  </body>
+</html>

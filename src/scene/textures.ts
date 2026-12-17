@@ -34,33 +34,149 @@ export function createOakTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+// Seeded so the wall looks the same on every visit.
+function seeded(seed: number) {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
+
+// Tileable warm limewash with a faint linen weave, drawn wrapped so repeats don't seam.
 export function createPlasterWallTexture(): THREE.CanvasTexture {
+  const S = 1024;
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = S;
+  canvas.height = S;
   const ctx = canvas.getContext('2d')!;
+  const rnd = seeded(7);
+  ctx.fillStyle = '#CFC6B6';
+  ctx.fillRect(0, 0, S, S);
 
-  const baseGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  baseGrad.addColorStop(0, '#C9C8C4');
-  baseGrad.addColorStop(0.5, '#C1C0BC');
-  baseGrad.addColorStop(1, '#B7B6B2');
-  ctx.fillStyle = baseGrad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  // Subtle architectural lime-plaster mottling and grain
-  for (let i = 0; i < 3500; i++) {
-    const x = (i * 197) % canvas.width;
-    const y = (i * 313) % canvas.height;
-    const r = 1 + (i % 3);
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 250, 240, 0.045)' : 'rgba(78, 70, 58, 0.04)';
-    ctx.fillRect(x, y, r, r);
+  const blob = (x: number, y: number, r: number, color: string) => {
+    for (const ox of [-S, 0, S]) {
+      for (const oy of [-S, 0, S]) {
+        const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      }
+    }
+  };
+  for (const [count, size, alpha] of [
+    [60, 300, 0.05],
+    [260, 90, 0.03],
+  ]) {
+    for (let i = 0; i < count; i++) {
+      const light = rnd() > 0.5;
+      blob(rnd() * S, rnd() * S, size * (0.4 + rnd()), light ? `rgba(255,248,236,${alpha})` : `rgba(120,96,70,${alpha})`);
+    }
   }
+  for (let i = 0; i < S; i += 3) {
+    ctx.fillStyle = 'rgba(255,250,240,0.035)';
+    ctx.fillRect(0, i, S, 1);
+    ctx.fillStyle = 'rgba(90,70,50,0.025)';
+    ctx.fillRect(i, 0, 1, S);
+  }
+  const img = ctx.getImageData(0, 0, S, S);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (rnd() - 0.5) * 6;
+    img.data[i] += n;
+    img.data[i + 1] += n;
+    img.data[i + 2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
   return tex;
+}
+
+export function createCorkTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+  const rnd = seeded(11);
+  ctx.fillStyle = '#B88A5A';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 7000; i++) {
+    const r = rnd();
+    ctx.fillStyle = r < 0.45 ? 'rgba(92, 60, 30, 0.35)' : r < 0.8 ? 'rgba(226, 190, 140, 0.3)' : 'rgba(60, 38, 18, 0.4)';
+    const sz = 1 + rnd() * 2.5;
+    ctx.fillRect(rnd() * 512, rnd() * 512, sz, sz);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Classic face: railroad minute track and Roman numerals (with the clockmaker's IIII).
+export function createClockFaceTexture(): THREE.CanvasTexture {
+  const S = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext('2d')!;
+  ctx.translate(S / 2, S / 2);
+  ctx.fillStyle = '#F2EDE2';
+  ctx.beginPath();
+  ctx.arc(0, 0, S / 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#1d1d1f';
+  ctx.lineWidth = 2;
+  for (const r of [0.455, 0.415]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, S * r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2;
+    ctx.lineWidth = i % 5 === 0 ? 5 : 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.sin(a) * S * 0.415, -Math.cos(a) * S * 0.415);
+    ctx.lineTo(Math.sin(a) * S * 0.455, -Math.cos(a) * S * 0.455);
+    ctx.stroke();
+  }
+
+  const numerals = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+  ctx.fillStyle = '#1d1d1f';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  numerals.forEach((n, i) => {
+    const a = (i / 12) * Math.PI * 2;
+    ctx.save();
+    ctx.translate(Math.sin(a) * S * 0.33, -Math.cos(a) * S * 0.33);
+    ctx.rotate(a);
+    ctx.font = `500 ${n.length > 3 ? 40 : 46}px "Times New Roman", Georgia, serif`;
+    ctx.fillText(n, 0, 0);
+    ctx.restore();
+  });
+  return toTexture(canvas);
+}
+
+// One transparent sheet of legends laid over all keycaps (one draw call, no per-key textures).
+export function createKeyLegendTexture(rows: number[][], labels: string[][], light: Set<string>): THREE.CanvasTexture {
+  const U = 96;
+  const canvas = document.createElement('canvas');
+  canvas.width = 15 * U;
+  canvas.height = 5 * U;
+  const ctx = canvas.getContext('2d')!;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  rows.forEach((row, r) => {
+    let x = 0;
+    row.forEach((w, c) => {
+      const label = labels[r][c] ?? '';
+      ctx.fillStyle = light.has(`${r}:${c}`) ? '#FFFFFF' : '#56534C';
+      ctx.font = label.length > 1 ? '500 21px "Segoe UI", Helvetica, Arial, sans-serif' : '600 36px "Segoe UI", Helvetica, Arial, sans-serif';
+      ctx.fillText(label, (x + w / 2) * U, (r + 0.5) * U);
+      x += w;
+    });
+  });
+  return toTexture(canvas);
 }
 
 export function createSkyBackdropTexture(): THREE.CanvasTexture {

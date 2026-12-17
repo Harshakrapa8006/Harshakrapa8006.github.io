@@ -182,7 +182,7 @@ export function EditorialView({
               <p className="pane-kicker">04 · Leave a Note</p>
               <h2>Get in touch</h2>
               <p className="pane-lead">
-                Email is the fastest way to reach me—happy to chat about systems engineering, applied AI, mobile/iOS work,.
+                Email is the fastest way to reach me—happy to chat about systems engineering, applied AI, mobile/iOS work.
               </p>
               <div className="case-actions">
                 <a className="btn-primary" href={`mailto:${PORTFOLIO.owner.email}`}>

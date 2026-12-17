@@ -12,37 +12,11 @@
   overflow: hidden;
 }
 
-button.tape:active,
-.reader-link:active,
-.cv-btn:active,
-.btn-primary:active,
-.btn-outline:active,
-.os-icon-tile:active,
-.os-list-item:active,
-.project-pill:active,
-.os-menubar-btn:active {
+:is(button, .btn-primary, .btn-outline, .social-tile, .reader-link, .cv-btn):active:not(:disabled) {
   transform: scale(0.97);
 }
 
-/* ── HUD: label-maker tape stuck in the corner ─────────────────────────── */
-
-.hud {
-  user-select: none;
-  -webkit-user-select: none;
-  position: fixed;
-  top: 22px;
-  left: 26px;
-  z-index: 20;
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-}
-
-.tape-row {
-  display: flex;
-  gap: 6px;
-}
-
+/* Label-maker tape (used by the phone recenter button). */
 .tape {
   margin: 0;
   padding: 6px 9px 5px;
@@ -57,9 +31,6 @@ button.tape:active,
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 -1px 0 rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 6px rgba(0, 0, 0, 0.16);
 }
-
-.hud > .tape:nth-child(1) { transform: rotate(-0.5deg); }
-.hud > .tape:nth-child(2) { transform: rotate(0.35deg); }
 
 button.tape {
   cursor: pointer;
@@ -81,9 +52,6 @@ button.tape:focus-visible {
   }
 }
 
-.tape-back {
-  background: var(--ink-uniball);
-}
 
 /* ── 3D Desk Stage ────────────────────────────────────────────────────── */
 
@@ -414,9 +382,6 @@ button.tape:focus-visible {
   color: var(--ink-uniball);
 }
 
-.os-active-label {
-  color: var(--os-muted);
-}
 
 .os-menubar-btn {
   padding: 3px 9px;
@@ -539,11 +504,6 @@ button.tape:focus-visible {
   font-weight: 600;
 }
 
-.os-window-drag-hint {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--os-muted);
-}
 
 .os-window-body {
   flex: 1;
@@ -552,28 +512,8 @@ button.tape:focus-visible {
   flex-direction: column;
 }
 
-.crt-chin {
-  height: 26px;
-  padding: 5px 4px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
 
-.crt-model {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  color: #4b463d;
-}
 
-.crt-led {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--led-amber);
-  box-shadow: 0 0 6px var(--led-amber);
-}
 
 /* ── Showcase Chapters & Shared Content Panes ─────────────────────────── */
 
@@ -755,16 +695,6 @@ button.tape:focus-visible {
   font-weight: 500;
 }
 
-.case-hook {
-  margin: 14px 0;
-  padding: 10px 14px;
-  border-left: 3px solid var(--ink-uniball);
-  background: var(--os-canvas);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 0.96rem;
-  max-width: 68ch;
-}
 
 .case-summary {
   margin: 0 0 16px;
@@ -929,13 +859,6 @@ button.tape:focus-visible {
   gap: 14px;
 }
 
-.dossier-bio p {
-  max-width: 68ch;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  line-height: 1.68;
-  margin: 0 0 11px;
-}
 
 .exp-stack {
   display: flex;
@@ -1000,7 +923,6 @@ button.tape:focus-visible {
   color: var(--os-muted);
 }
 
-.dossier-grid,
 .leadership-grid,
 .toolbox-grid,
 .links-grid {
@@ -1030,13 +952,6 @@ button.tape:focus-visible {
   line-height: 1.56;
 }
 
-.edu-stats {
-  margin: 10px 0 0;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-}
 
 .contact-email-box {
   padding: 16px 18px;
@@ -1536,13 +1451,6 @@ button.tape:focus-visible {
 }
 
 /* ── About: fewer boxes, quieter rhythm ─────────────────────────────── */
-.about-tagline {
-  margin: 6px 0 18px;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.05rem;
-  color: var(--os-muted);
-}
 
 .profile-block {
   margin-top: 22px;
@@ -1839,8 +1747,3 @@ button.tape:focus-visible {
   .home-tap-hint { animation: none; }
 }
 
-/* Phones: the monitor is the way in (tap → Reader View) and the earphones toggle sound,
-   so the corner HUD would only repeat them. */
-@media (hover: none) and (max-width: 899px) {
-  .hud { display: none; }
-}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DeskToast } from './components/DeskToast';
-import { HudOverlay, type OsAppId, type ShowcaseChapter, type ViewMode } from './components/HudOverlay';
+import type { OsAppId, ShowcaseChapter, ViewMode } from './types';
 import { EditorialView } from './components/editorial/EditorialView';
 import { WorkstationOS, type MonitorPowerState } from './components/os/WorkstationOS';
 import { PORTFOLIO } from './data/portfolioData';
@@ -64,7 +64,8 @@ export function App() {
   const canUse3D = !webglBroken;
 
   const [mode, setMode] = useState<ViewMode>(() => {
-    if (!canUse3D) return 'editorial';
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!canUse3D || saveData) return 'editorial';
     return initialRoute.mode ?? 'desk';
   });
   const [activeApp, setActiveApp] = useState<OsAppId>(initialRoute.app ?? 'showcase');
@@ -72,7 +73,7 @@ export function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     initialRoute.projectId ?? PORTFOLIO.projects[0].id
   );
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [, setSoundEnabled] = useState(false);
   // First visit to the desk: the monitor cold-boots while the camera settles in.
   const [powerState, setPowerState] = useState<MonitorPowerState>(() =>
     canUse3D && !initialRoute.mode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rebooting' : 'on'
@@ -286,7 +287,7 @@ export function App() {
       }
 
       if (modeRef.current === 'workstation' && pointerFocusedMonitorRef.current) {
-        const insideBezelZone = isPointNearMonitor(e.clientX, e.clientY, 72);
+        const insideBezelZone = isPointNearMonitor(e.clientX, e.clientY, 96);
         if (insideBezelZone) {
           isPointerOnScreenRef.current = true;
           if (hoverOutTimerRef.current) {
@@ -297,7 +298,7 @@ export function App() {
           hoverOutTimerRef.current = window.setTimeout(() => {
             hoverOutTimerRef.current = null;
             const pt = lastPointerRef.current;
-            if (!pt || isPointNearMonitor(pt.x, pt.y, 72)) return;
+            if (!pt || isPointNearMonitor(pt.x, pt.y, 96)) return;
             if (powerStateRef.current === 'rebooting') return;
             const active = document.activeElement as HTMLElement | null;
             const editingInsideMonitor =
@@ -308,7 +309,7 @@ export function App() {
             isPointerOnScreenRef.current = false;
             pointerFocusedMonitorRef.current = false;
             setMode((m) => (m === 'workstation' ? 'desk' : m));
-          }, 320);
+          }, 650);
         }
       }
     };
@@ -336,6 +337,8 @@ export function App() {
         handleTogglePowerButton();
       } else if (target === 'dietcoke') {
         deskAudio.play('can');
+      } else if (target === 'board' || target === 'clock' || target === 'portrait') {
+        deskAudio.play('click');
       } else if (target === 'basketball') {
         deskAudio.play('bounce');
       } else if (target === 'camera') {
@@ -377,16 +380,6 @@ export function App() {
 
   return (
     <div className={`app-root mode-${effectiveMode}`}>
-      {effectiveMode !== 'editorial' && (
-        <HudOverlay
-          mode={effectiveMode}
-          soundEnabled={soundEnabled}
-          onToggleSound={toggleSound}
-          onBackToDesk={() => changeMode('desk')}
-          onOpenEditorial={() => changeMode('editorial')}
-        />
-      )}
-
       {canUse3D && effectiveMode !== 'editorial' && (
         <DeskScene
           mode={cameraMode}

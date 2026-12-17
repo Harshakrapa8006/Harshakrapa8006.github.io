@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import type { MonitorPowerState } from '../components/os/WorkstationOS';
-import { buildDeskObjects, type InteractiveTarget } from './buildObjects';
+import { buildDeskObjects, type FocusTarget, type InteractiveTarget } from './buildObjects';
 
 export type SceneCameraMode = 'desk' | 'workstation';
 
@@ -33,6 +33,9 @@ const TARGET_LABEL: Record<InteractiveTarget, string> = {
   dietcoke: 'Diet Coke · crack it open',
   earphones: 'Earphones · sound on / off',
   camera: 'Pocket camera · take a shot',
+  board: 'Cork board · look closer',
+  clock: 'Clock · Hyderabad time',
+  portrait: 'That’s me',
   basketball: 'Basketball · used to play properly, now just for fun',
 };
 
@@ -56,6 +59,7 @@ export function DeskScene({
   const [screenPortalEl, setScreenPortalEl] = useState<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   const [offCenter, setOffCenter] = useState(false);
+  const [focused, setFocused] = useState(false);
   const recenterRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -106,8 +110,8 @@ export function DeskScene({
     cssHost.appendChild(cssRenderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xb4b3af);
-    scene.fog = new THREE.Fog(0xb4b3af, 6.5, 16.0);
+    scene.background = new THREE.Color(0xc4bcae);
+    scene.fog = new THREE.Fog(0xc4bcae, 6.5, 16.0);
 
     // Soft studio reflections so metal, glass and plastic read as materials.
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -166,11 +170,11 @@ export function DeskScene({
     desk.screenAnchor.getWorldQuaternion(screenQuat);
     const screenForward = new THREE.Vector3(0, 0, 1).applyQuaternion(screenQuat).normalize();
 
-    const landscapePos = new THREE.Vector3(-0.08, 2.18, 4.18);
-    const landscapeLook = new THREE.Vector3(0.06, 0.58, -0.02);
+    const landscapePos = new THREE.Vector3(-0.06, 2.32, 4.6);
+    const landscapeLook = new THREE.Vector3(0.02, 0.72, -0.1);
     // Portrait phones: centre on the monitor and look down a little so the can and camera fit.
-    const portraitPos = new THREE.Vector3(-0.45, 2.7, 4.3);
-    const portraitLook = new THREE.Vector3(-0.45, 1.05, 0.05);
+    const portraitPos = new THREE.Vector3(-0.17, 2.7, 4.3);
+    const portraitLook = new THREE.Vector3(-0.17, 1.05, 0.05);
     const isPortrait = () => camera.aspect < 1;
     const deskCamPos = isPortrait() ? portraitPos : landscapePos;
     const deskLookAt = isPortrait() ? portraitLook : landscapeLook;
@@ -216,6 +220,23 @@ export function DeskScene({
       orbitLive = false;
     };
     recenterRef.current = stopOrbit;
+
+    const FOCUS_DISTANCE: Record<FocusTarget, number> = { board: 1.55, clock: 0.9, portrait: 1.25 };
+    const focusPose = {} as Record<FocusTarget, { pos: THREE.Vector3; look: THREE.Vector3 }>;
+    for (const t of Object.keys(FOCUS_DISTANCE) as FocusTarget[]) {
+      const look = desk.focusables[t].getWorldPosition(new THREE.Vector3());
+      focusPose[t] = { look, pos: look.clone().add(new THREE.Vector3(0, 0.02, FOCUS_DISTANCE[t])) };
+    }
+    let focus: FocusTarget | null = null;
+    const setFocus = (t: FocusTarget | null) => {
+      focus = t;
+      if (t) stopOrbit();
+      setFocused(Boolean(t));
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && focus) setFocus(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
     let wasOffCenter = false;
     let lastEmptyTap = 0;
 
@@ -288,6 +309,15 @@ export function DeskScene({
         -((e.clientY - rect.top) / rect.height) * 2 + 1
       );
       const found = hitTest();
+      if (focus) {
+        // While looking closely, any click steps back unless it's another wall piece.
+        const next = found === 'board' || found === 'clock' || found === 'portrait' ? found : null;
+        setFocus(next === focus ? null : next);
+        if (!found || next) return;
+      } else if (found === 'board' || found === 'clock' || found === 'portrait') {
+        setFocus(found);
+        return;
+      }
       if (!found) {
         // Double-tap on empty space: back to the starting view.
         if (e.pointerType !== 'mouse') {
@@ -336,15 +366,19 @@ export function DeskScene({
       let goalPos = restPos;
       let goalLook = isPortrait() ? portraitLook : landscapeLook;
 
+      if (modeRef.current === 'workstation' && focus) setFocus(null);
       if (modeRef.current === 'workstation') {
         goalPos = monitorCamPos;
         goalLook = monitorLookAt;
+      } else if (focus) {
+        goalPos = focusPose[focus].pos;
+        goalLook = focusPose[focus].look;
       } else if (!reducedMotion && !isTouch) {
         goalPos = restPos.clone().add(new THREE.Vector3(pointer.x * 0.14, pointer.y * 0.06, 0));
       }
 
       // Touch: once the camera has settled at the desk, the visitor's finger drives it.
-      const orbitAllowed = orbit && modeRef.current === 'desk' && (reducedMotion || now - startTime > 2400);
+      const orbitAllowed = orbit && !focus && modeRef.current === 'desk' && (reducedMotion || now - startTime > 2400);
       if (orbitAllowed && !orbitLive && currentPos.distanceTo(restPos) < 0.08) goLive(goalLook);
       if (!orbitAllowed && orbitLive) stopOrbit();
 
@@ -394,6 +428,12 @@ export function DeskScene({
         desk.ball.position.y = ballBaseY;
       }
 
+      // Wall clock: Hyderabad time (UTC+5:30), second hand sweeps.
+      const ist = Date.now() + 19800000;
+      desk.clockHands.second.rotation.z = -((ist / 1000) % 60) / 60 * Math.PI * 2;
+      desk.clockHands.minute.rotation.z = -((ist / 60000) % 60) / 60 * Math.PI * 2;
+      desk.clockHands.hour.rotation.z = -((ist / 3600000) % 12) / 12 * Math.PI * 2;
+
       if (canNudgeRef.current > 0.001) {
         canNudgeRef.current *= Math.exp(-6.5 * dt);
         desk.canGroup.rotation.z = Math.sin(now * 0.022) * 0.055 * canNudgeRef.current;
@@ -432,6 +472,7 @@ export function DeskScene({
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
       orbit?.dispose();
       renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
@@ -452,7 +493,11 @@ export function DeskScene({
     };
   }, []);
 
-  const whisperText =
+  const whisperText = focused
+    ? isTouch
+      ? 'Tap anywhere to step back'
+      : 'Click anywhere or press Esc to step back'
+    :
     hovered && TARGET_LABEL[hovered]
       ? TARGET_LABEL[hovered]
       : isTouch

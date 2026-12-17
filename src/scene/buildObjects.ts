@@ -4,6 +4,9 @@ import { PORTFOLIO } from '../data/portfolioData';
 import {
   createBadgeTexture,
   createBasketballTexture,
+  createClockFaceTexture,
+  createCorkTexture,
+  createKeyLegendTexture,
   createDietCokeInkTexture,
   createDustSpriteTexture,
   createKraftTexture,
@@ -14,7 +17,19 @@ import {
   createSunbeamTexture,
 } from './textures';
 
-export type InteractiveTarget = 'workstation' | 'powerbutton' | 'dietcoke' | 'earphones' | 'camera' | 'basketball';
+export type InteractiveTarget =
+  | 'workstation'
+  | 'powerbutton'
+  | 'dietcoke'
+  | 'earphones'
+  | 'camera'
+  | 'basketball'
+  | 'board'
+  | 'clock'
+  | 'portrait';
+
+// Wall pieces the camera can step up to.
+export type FocusTarget = 'board' | 'clock' | 'portrait';
 
 export interface DustField {
   points: THREE.Points;
@@ -28,6 +43,8 @@ export interface BuiltDeskScene {
   screenAnchor: THREE.Object3D;
   canGroup: THREE.Group;
   ball: THREE.Mesh;
+  clockHands: { hour: THREE.Object3D; minute: THREE.Object3D; second: THREE.Object3D };
+  focusables: Record<FocusTarget, THREE.Object3D>;
   ledMaterial: THREE.MeshStandardMaterial;
   dust: DustField;
   hitMeshes: { mesh: THREE.Object3D; target: InteractiveTarget }[];
@@ -41,6 +58,14 @@ const KEY_ROWS = [
   [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25],
   [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75],
   [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25],
+];
+
+const KEY_LABELS = [
+  ['esc', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', '⌫'],
+  ['tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'],
+  ['caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'enter'],
+  ['shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'shift'],
+  ['ctrl', 'win', 'alt', '', 'alt', 'fn', 'menu', 'ctrl'],
 ];
 
 const NOTE_COLORS = ['#F4DE78', '#F5C79C', '#CFE0F2', '#F4DE78'];
@@ -79,7 +104,8 @@ export function buildDeskObjects(): BuiltDeskScene {
   // ── Materials ─────────────────────────────────────────────────────────
   const oakMat = std({ map: track(createOakTexture()), roughness: 0.72, metalness: 0.02 });
   const oakTrimMat = std({ color: 0x3b3129, roughness: 0.7, metalness: 0.03 });
-  const plasterMat = std({ map: track(createPlasterWallTexture()), roughness: 0.94 });
+  const plasterTex = track(createPlasterWallTexture());
+  const plasterMat = std({ map: plasterTex, bumpMap: plasterTex, bumpScale: 0.6, roughness: 0.94 });
   const feltMat = std({ color: 0x232220, roughness: 0.96 });
   const puttyMat = std({ color: 0xdfddd7, roughness: 0.5, metalness: 0.02 });
   const puttyDarkMat = std({ color: 0xc3c0b9, roughness: 0.55, metalness: 0.02 });
@@ -110,6 +136,7 @@ export function buildDeskObjects(): BuiltDeskScene {
   photoTex.repeat.set(0.84, 0.84);
   photoTex.offset.set(0.16, 0.09);
   add(track(new THREE.PlaneGeometry(0.42, 0.56)), std({ map: photoTex, roughness: 0.55 }), frame, 0, 0.02, 0.022);
+  tag(frame, 'portrait');
 
   // Right wall with a real window opening.
   const wx = 2.58;
@@ -194,11 +221,11 @@ export function buildDeskObjects(): BuiltDeskScene {
 
   // ── Desk + felt mat ───────────────────────────────────────────────────
   add(rbox(7.2, 0.22, 4.2, 0.03), oakMat, root, 0, -0.11, 0).castShadow = false;
-  add(rbox(2.9, 0.016, 1.85, 0.008, 2), feltMat, root, -0.54, 0.008, 0.12);
+  add(rbox(2.9, 0.016, 1.85, 0.008, 2), feltMat, root, -0.26, 0.008, 0.12);
 
   // ── HK-01 workstation ────────────────────────────────────────────────
   const ws = new THREE.Group();
-  ws.position.set(-0.5, 0, -0.44);
+  ws.position.set(-0.22, 0, -0.44);
   ws.rotation.y = 0.06;
   root.add(ws);
 
@@ -247,6 +274,19 @@ export function buildDeskObjects(): BuiltDeskScene {
       x += w * unit;
     });
   });
+  const legends = new THREE.Mesh(
+    track(new THREE.PlaneGeometry(15 * unit, 5 * unit)),
+    std({
+      map: track(createKeyLegendTexture(KEY_ROWS, KEY_LABELS, new Set(['0:0', '2:12']))),
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    })
+  );
+  legends.rotation.x = -Math.PI / 2;
+  legends.position.set(0, 0.0836, 0);
+  kb.add(legends);
 
   // Mouse + cables tucked behind the monitor foot.
   add(track(new THREE.SphereGeometry(1, 32, 20)), puttyMat, ws, 0.62, 0.016, 0.66).scale.set(0.075, 0.042, 0.125);
@@ -289,13 +329,45 @@ export function buildDeskObjects(): BuiltDeskScene {
   };
   addNote(ws, 0, 0.19, 0.85, 1.3, 0.357, -0.07);
   addNote(ws, 1, 0.19, -0.85, 0.46, 0.357, 0.05);
-  addNote(room, 2, 0.32, 0.6, 1.84, -1.398, 0.04);
-  addNote(room, 3, 0.2, 0.78, 1.5, -1.398, -0.06);
+
+  // ── Cork board (left of the monitor): the wall notes live here, room left for more ──
+  const board = new THREE.Group();
+  board.position.set(-1.78, 1.18, -1.4);
+  room.add(board);
+  add(rbox(1.02, 0.72, 0.03, 0.006, 2), oakTrimMat, board, 0, 0, 0.015);
+  add(track(new THREE.PlaneGeometry(0.94, 0.64)), std({ map: track(createCorkTexture()), roughness: 0.96 }), board, 0, 0, 0.031);
+  addNote(board, 2, 0.3, -0.2, 0.02, 0.033, 0.04);
+  addNote(board, 3, 0.2, 0.27, 0.13, 0.033, -0.06);
+  const pinGeo = track(new THREE.SphereGeometry(0.014, 12, 10));
+  add(pinGeo, std({ color: 0xc0392b, roughness: 0.35 }), board, -0.2, 0.15, 0.05);
+  add(pinGeo, std({ color: 0x2c58a0, roughness: 0.35 }), board, 0.27, 0.21, 0.05);
+  tag(board, 'board');
+
+  // ── Wall clock (right of the portrait): brass rim, Roman face, Hyderabad time ──
+  const clock = new THREE.Group();
+  clock.position.set(2.02, 1.72, -1.4);
+  room.add(clock);
+  const brass = std({ color: 0xb08d57, metalness: 0.85, roughness: 0.35 });
+  add(track(new THREE.CylinderGeometry(0.21, 0.21, 0.04, 64)), brass, clock, 0, 0, 0.02).rotation.x = Math.PI / 2;
+  add(track(new THREE.CircleGeometry(0.19, 64)), std({ map: track(createClockFaceTexture()), roughness: 0.6 }), clock, 0, 0, 0.0405);
+  const hand = (w: number, len: number, z: number, mat: THREE.Material) => {
+    const geo = track(new THREE.BoxGeometry(w, len, 0.004));
+    geo.translate(0, len / 2 - 0.02, 0);
+    return add(geo, mat, clock, 0, 0, z);
+  };
+  const handMat = std({ color: 0x141414, roughness: 0.5 });
+  const clockHands = {
+    hour: hand(0.013, 0.1, 0.046, handMat),
+    minute: hand(0.008, 0.15, 0.05, handMat),
+    second: hand(0.003, 0.17, 0.054, std({ color: 0x8b2a1e, roughness: 0.4 })),
+  };
+  add(track(new THREE.CylinderGeometry(0.011, 0.011, 0.012, 16)), brass, clock, 0, 0, 0.058).rotation.x = Math.PI / 2;
+  tag(clock, 'clock');
 
   // ── Closed notebook, pen, sticky pad ──────────────────────────────────
   const kraftMat = std({ map: track(createKraftTexture()), roughness: 0.86 });
   const nb = new THREE.Group();
-  nb.position.set(1.32, 0, 0.3);
+  nb.position.set(1.6, 0, 0.3);
   nb.rotation.y = -0.2;
   root.add(nb);
   add(rbox(0.9, 0.008, 1.22, 0.004, 1), kraftMat, nb, 0, 0.004, 0);
@@ -312,14 +384,15 @@ export function buildDeskObjects(): BuiltDeskScene {
   add(track(new THREE.CylinderGeometry(0.022, 0.021, 0.62, 18)), penBody, pen);
   add(track(new THREE.CylinderGeometry(0.0225, 0.0225, 0.07, 18)), penBlue, pen, 0, -0.11, 0);
   add(track(new THREE.CylinderGeometry(0.023, 0.023, 0.09, 18)), penBlue, pen, 0, 0.28, 0);
-  add(track(new THREE.ConeGeometry(0.021, 0.1, 18)), chromeMat, pen, 0, -0.35, 0).rotation.x = Math.PI;
-  add(track(new THREE.BoxGeometry(0.01, 0.24, 0.012)), chromeMat, pen, 0.024, 0.16, 0);
+  // Capped: the cap sits over the tip, clip on the cap.
+  add(track(new THREE.CylinderGeometry(0.025, 0.024, 0.17, 18)), penBlue, pen, 0, -0.265, 0);
+  add(track(new THREE.BoxGeometry(0.01, 0.13, 0.012)), chromeMat, pen, 0.027, -0.24, 0);
 
   add(rbox(0.19, 0.04, 0.19, 0.004, 1), std({ color: 0xf2da6c, roughness: 0.9 }), nb, 0.22, 0.062, -0.36).rotation.y = 0.35;
 
   // ── Pocket camera (rangefinder-style compact) ─────────────────────────
   const cam = new THREE.Group();
-  cam.position.set(0.66, 0.016, 1.0);
+  cam.position.set(0.95, 0.016, 1.0);
   cam.rotation.y = -0.6;
   root.add(cam);
   const leather = std({ color: 0x1d1d1f, roughness: 0.88 });
@@ -384,6 +457,7 @@ export function buildDeskObjects(): BuiltDeskScene {
 
   // ── Wired earphones (toggle desk audio) ───────────────────────────────
   const earphones = new THREE.Group();
+  earphones.position.x = 0.28; // follows the monitor's jack
   root.add(earphones);
   const wireMat = std({ color: 0x161719, roughness: 0.52, metalness: 0.08 });
   add(track(new THREE.CylinderGeometry(0.015, 0.015, 0.07, 12)), wireMat, earphones, -1.39, 0.34, -0.22).rotation.z = Math.PI / 2;
@@ -413,6 +487,8 @@ export function buildDeskObjects(): BuiltDeskScene {
     screenAnchor,
     canGroup,
     ball,
+    clockHands,
+    focusables: { board, clock, portrait: frame },
     ledMaterial,
     dust: { points: dustPoints, material: dustMat, phases, speeds },
     hitMeshes,

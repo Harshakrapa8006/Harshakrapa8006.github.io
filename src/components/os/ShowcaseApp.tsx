@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { PORTFOLIO } from '../../data/portfolioData';
-import type { ShowcaseChapter } from '../HudOverlay';
+import type { ShowcaseChapter } from '../../types';
 import { ExperienceCard, ProfileSummaryBlocks, ProjectDetail } from '../shared/PortfolioSections';
 import { ContactApp } from './ContactApp';
 
