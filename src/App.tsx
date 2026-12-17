@@ -61,7 +61,7 @@ export function App() {
   const [webglBroken, setWebglBroken] = useState(false);
 
   const initialRoute = typeof window !== 'undefined' ? parseHashRoute() : {};
-  const canUse3D = isWideDesktop && !webglBroken;
+  const canUse3D = !webglBroken;
 
   const [mode, setMode] = useState<ViewMode>(() => {
     if (!canUse3D) return 'editorial';
@@ -134,7 +134,7 @@ export function App() {
   }, [canUse3D]);
 
   useEffect(() => {
-    if (initialRoute.section && (mode === 'editorial' || !canUse3D)) {
+    if (initialRoute.section && (mode === 'editorial' || !canUse3D || !isWideDesktop)) {
       window.setTimeout(() => {
         document.querySelector(initialRoute.section!)?.scrollIntoView({ behavior: 'smooth' });
       }, 60);
@@ -157,7 +157,8 @@ export function App() {
     };
   }, []);
 
-  const effectiveMode: ViewMode = canUse3D ? mode : 'editorial';
+  // On narrow screens the monitor's OS would render at ~4px text, so sitting down opens Reader View.
+  const effectiveMode: ViewMode = !canUse3D || (!isWideDesktop && mode === 'workstation') ? 'editorial' : mode;
 
   const changeMode = useCallback(
     (next: ViewMode) => {
@@ -243,6 +244,8 @@ export function App() {
     if (!canUse3D || effectiveMode === 'editorial') return;
 
     const onPointerMove = (e: PointerEvent) => {
+      // Hover-to-sit is a mouse affordance; a finger dragging across the screen shouldn't trigger it.
+      if (e.pointerType !== 'mouse') return;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
 
       if (suppressHoverUntilLeaveRef.current) {

@@ -108,7 +108,7 @@ export function EditorialView({
                 </button>
                 {isDesktop3D && (
                   <button type="button" className="btn-outline" onClick={onReturnToDesk}>
-                    &lt;- Enter 3D Desk
+                    ← Back to the desk
                   </button>
                 )}
               </div>

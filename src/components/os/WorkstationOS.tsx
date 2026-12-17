@@ -151,7 +151,7 @@ export function WorkstationOS({
     <div
       className={`os-desktop monitor-live-screen is-power-${powerState}`}
       aria-label="HK/OS Live Monitor Screen"
-      onPointerEnter={onScreenEnter}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onScreenEnter()}
     >
       {powerState === 'off' && (
         <div className="os-power-screen is-off" role="region" aria-label="Workstation powered off">
