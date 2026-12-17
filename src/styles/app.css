@@ -1773,9 +1773,10 @@ button.tape:focus-visible {
 .story .story-sub { margin: 4px 0 0; line-height: 1.3; }
 .story .resume-callout strong, .story .resume-callout-link { line-height: 1.4; }
 
-/* At the desk, taps/clicks on the monitor go to the 3D scene (sit down), not into the tiny OS. */
+/* At the desk, taps/clicks on the monitor go to the 3D scene (sit down), not into the tiny OS.
+   !important: CSS3DObject sets pointer-events: auto as an inline style. */
 .app-root.mode-desk .css3d-screen-surface {
-  pointer-events: none;
+  pointer-events: none !important;
 }
 
 /* Long object labels wrap instead of touching the screen edges on phones. */
@@ -1804,4 +1805,42 @@ button.tape:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .recenter-btn { animation: none; }
+}
+
+/* Phones: the monitor renders ~4x smaller than its 1168px layout, so the home
+   becomes a big title card with one obvious call to tap. */
+.home-tap-hint {
+  display: none;
+}
+
+@media (hover: none) and (max-width: 899px) {
+  .home-landing h1 { font-size: 6rem; }
+  .home-role { font-size: 2.3rem; }
+  .home-hand { font-size: 3rem; }
+  .home-nav { display: none; }
+
+  .home-tap-hint {
+    display: inline-block;
+    margin: 56px 0 0;
+    padding: 20px 46px;
+    border: 5px solid var(--ink-uniball);
+    border-radius: 999px;
+    font: 700 60px/1 var(--font-mono);
+    color: var(--ink-uniball);
+    animation: tap-hint 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes tap-hint {
+  50% { opacity: 0.45; transform: scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tap-hint { animation: none; }
+}
+
+/* Phones: the monitor is the way in (tap → Reader View) and the earphones toggle sound,
+   so the corner HUD would only repeat them. */
+@media (hover: none) and (max-width: 899px) {
+  .hud { display: none; }
 }

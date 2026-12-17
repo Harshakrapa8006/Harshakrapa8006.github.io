@@ -126,6 +126,10 @@ export function ShowcaseApp({
                 </button>
               ))}
             </nav>
+            {/* Phones only (CSS): the monitor is too small to read, so the whole screen opens Reader View. */}
+            <p className="home-tap-hint" aria-hidden="true">
+              tap to read →
+            </p>
           </div>
         )}
 
