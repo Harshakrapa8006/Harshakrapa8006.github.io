@@ -1,23 +1,17 @@
 # krapaharsha.me
 
-Personal portfolio and interactive digital desk for **Krapa Harsha Vardhan** — built with React 19, TypeScript, Vite, and Three.js.
+Personal portfolio website of **Krapa Harsha Vardhan** — an interactive 3D workspace that doubles as a digital desk: explore the workstation, browse story chapters, and grab the CV.
 
-## Features
+**Live at [krapaharsha.me](https://krapaharsha.me)**
 
-- **3D Studio Desk (`Desk`)**: Three.js workspace featuring a live `CSS3DRenderer` `HK/OS 2.6` monitor with hover-to-focus camera transitions, physical CRT power switch, and a field notebook.
-- **HK/OS Workstation**: Draggable desktop window with story chapters (`About`, `Experience`, `Selected Work`, `Contact`), downloadable CV PDF, `pwsh.exe`, and CRT standby / BIOS POST reboot sequence.
-- **Field Notebook**: Single-ruled blue-ink notes and technical SVG schematics.
-- **Editorial Reader & Mobile View**: Responsive full-screen continuous reader and automatic non-WebGL fallback.
+## What's inside
 
-## Commands
+- **3D Studio Desk** — a Three.js workspace with a live `HK/OS` monitor, CRT power switch and a field notebook
+- **HK/OS Workstation** — a draggable desktop window holding About, Experience, Selected Work and Contact chapters, plus a downloadable CV
+- **Editorial Reader** — a responsive, mobile-friendly reading view with automatic fallback when 3D isn't available
 
-```bash
-pnpm install
-pnpm dev                  # local dev server
-pnpm build                # type-check + build into dist/
-node scripts/generate-cv.mjs  # regenerate public/Krapa_Harsha_Vardhan_CV.pdf
-```
+Built with React 19, TypeScript, Vite and Three.js.
 
-## Deployment
+## Deploy
 
-Push to `main` to deploy automatically to **`krapaharsha.me`** via [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml).
+Every push to `main` builds and publishes automatically to **krapaharsha.me** via [GitHub Actions](./.github/workflows/deploy.yml). No manual steps.
