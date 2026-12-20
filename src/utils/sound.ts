@@ -1,17 +1,7 @@
 // Every sound is synthesised: filtered noise for physical clicks, a few sine sweeps for the CRT,
-// and a slow synth pad for the room's music. No audio files to load, nothing plays until the
+// and a noise-shaped riverbank for the room. No audio files to load, nothing plays until the
 // visitor turns sound on.
 type SoundKind = 'click' | 'key' | 'can' | 'toggle' | 'powerdown' | 'boot' | 'shutter' | 'bounce';
-
-// The pad walks Am → F → C → G forever. Frequencies in Hz, one per voice.
-const PAD_CHORDS: number[][] = [
-  [110.0, 164.81, 220.0, 261.63],
-  [87.31, 130.81, 174.61, 220.0],
-  [130.81, 196.0, 261.63, 329.63],
-  [98.0, 146.83, 196.0, 246.94],
-];
-// Sparse plucks from the A-minor pentatonic, so the room occasionally answers a click.
-const PLUCK_NOTES = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0];
 
 class DeskAudio {
   private ctx: AudioContext | null = null;
@@ -24,16 +14,12 @@ class DeskAudio {
     }
   })();
   private noise: AudioBuffer | null = null;
-  private room: AudioBufferSourceNode | null = null;
-  private music: {
-    oscs: OscillatorNode[];
-    lfo: OscillatorNode;
-    filter: BiquadFilterNode;
-    gain: GainNode;
-    chordTimer: number;
-    pluckTimer: number;
+  private roomNodes: {
+    srcs: AudioScheduledSourceNode[];
+    gains: GainNode[];
+    nodes: AudioNode[];
+    birdTimer: number;
   } | null = null;
-  private chordIdx = 0;
 
   setEnabled(next: boolean) {
     this.enabled = next;
@@ -45,11 +31,8 @@ class DeskAudio {
     if (next) {
       this.play('toggle');
       this.startRoomTone();
-      this.startMusic();
     } else {
-      this.room?.stop();
-      this.room = null;
-      this.stopMusic();
+      this.stopRoomTone();
     }
   }
 
@@ -104,100 +87,105 @@ class DeskAudio {
     osc.stop(at + dur + 0.02);
   }
 
+  // The riverbank: three noise layers (water body whose centre wanders, a quiet
+  // sparkling trickle, warm evening air) plus sparse distant birds. Fades in over ~3.5 s.
   private startRoomTone() {
     const ctx = this.ensureContext();
-    if (!ctx || this.room) return;
-    const src = ctx.createBufferSource();
-    src.buffer = this.noise;
-    src.loop = true;
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 320;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.018, ctx.currentTime + 1.2);
-    src.connect(lp).connect(g).connect(ctx.destination);
-    src.start();
-    this.room = src;
-  }
+    if (!ctx || this.roomNodes) return;
 
-  // A quiet four-voice pad that glides between chords and a slow brightness sweep.
-  // Everything runs behind the same enabled flag as the room tone.
-  private startMusic() {
-    const ctx = this.ensureContext();
-    if (!ctx || this.music) return;
+    const srcs: AudioScheduledSourceNode[] = [];
+    const gains: GainNode[] = [];
+    const nodes: AudioNode[] = [];
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 900;
-    filter.Q.value = 0.4;
-    // Breathing: brightness drifts up and down over ~24 s.
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 1 / 24;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 250;
-    lfo.connect(lfoGain).connect(filter.frequency);
-    lfo.start();
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.026, ctx.currentTime + 6);
-    filter.connect(gain).connect(ctx.destination);
-
-    const oscs = PAD_CHORDS[this.chordIdx].map((f) => {
-      const o = ctx.createOscillator();
-      o.type = 'triangle';
-      o.frequency.value = f;
-      o.detune.value = (Math.random() - 0.5) * 6;
-      o.connect(filter);
-      o.start();
-      return o;
-    });
-
-    const chordTimer = window.setInterval(() => {
-      this.chordIdx = (this.chordIdx + 1) % PAD_CHORDS.length;
-      const t = ctx.currentTime;
-      PAD_CHORDS[this.chordIdx].forEach((f, i) => {
-        oscs[i].frequency.exponentialRampToValueAtTime(f, t + 5);
-      });
-    }, 11000);
-
-    const pluck = () => {
-      if (!this.enabled || !this.ctx || !this.music) return;
-      const t = this.ctx.currentTime;
-      const o = this.ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = PLUCK_NOTES[Math.floor(Math.random() * PLUCK_NOTES.length)];
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.035, t + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
-      o.connect(g).connect(this.ctx.destination);
-      o.start(t);
-      o.stop(t + 2.3);
-      this.music.pluckTimer = window.setTimeout(pluck, 6000 + Math.random() * 9000);
+    const layer = (type: BiquadFilterType, freq: number, q: number, vol: number, wander: number, wanderHz: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noise;
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 3.5);
+      if (wanderHz) {
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = wanderHz;
+        const lg = ctx.createGain();
+        lg.gain.value = wander;
+        lfo.connect(lg).connect(f.frequency);
+        lfo.start();
+        srcs.push(lfo);
+        nodes.push(lg);
+      }
+      src.connect(f).connect(g).connect(ctx.destination);
+      src.start();
+      srcs.push(src);
+      gains.push(g);
+      nodes.push(f, g);
     };
-    const pluckTimer = window.setTimeout(pluck, 4000 + Math.random() * 6000);
 
-    this.music = { oscs, lfo, filter, gain, chordTimer, pluckTimer };
+    layer('bandpass', 700, 0.8, 0.028, 220, 0.06); // the river's body, drifting
+    layer('highpass', 3400, 0.7, 0.008, 500, 0.11); // sparkle and trickle
+    layer('lowpass', 300, 0.5, 0.012, 0, 0); // warm evening air
+
+    // Distant birds: 1-3 quick syllables, panned somewhere in the trees, every 7-20 s.
+    const chirp = () => {
+      if (!this.enabled || !this.ctx || !this.roomNodes) return;
+      const c = this.ctx;
+      const t0 = c.currentTime + 0.05;
+      const base = 2400 + Math.random() * 1600;
+      const o = c.createOscillator();
+      o.type = 'sine';
+      const g = c.createGain();
+      g.gain.value = 0.0001;
+      const pan = c.createStereoPanner();
+      pan.pan.value = Math.random() * 1.6 - 0.8;
+      o.connect(g).connect(pan).connect(c.destination);
+      let t = t0;
+      const notes = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < notes; i++) {
+        const dur = 0.07 + Math.random() * 0.06;
+        const f1 = base + Math.random() * 300;
+        o.frequency.setValueAtTime(f1, t);
+        o.frequency.exponentialRampToValueAtTime(f1 * 1.4, t + dur * 0.4);
+        o.frequency.exponentialRampToValueAtTime(f1 * 0.85, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.02, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        t += dur + 0.06 + Math.random() * 0.08;
+      }
+      o.start(t0);
+      o.stop(t + 0.1);
+      this.roomNodes.birdTimer = window.setTimeout(chirp, 7000 + Math.random() * 13000);
+    };
+    const birdTimer = window.setTimeout(chirp, 5000 + Math.random() * 8000);
+
+    this.roomNodes = { srcs, gains, nodes, birdTimer };
   }
 
-  private stopMusic() {
-    const m = this.music;
-    if (!m || !this.ctx) return;
-    this.music = null;
-    window.clearInterval(m.chordTimer);
-    window.clearTimeout(m.pluckTimer);
+  private stopRoomTone() {
+    const r = this.roomNodes;
+    if (!r || !this.ctx) return;
+    this.roomNodes = null;
+    window.clearTimeout(r.birdTimer);
     const t = this.ctx.currentTime;
-    m.gain.gain.cancelScheduledValues(t);
-    m.gain.gain.setValueAtTime(Math.max(m.gain.gain.value, 0.0001), t);
-    m.gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    // Fade the room out, then release every node.
+    r.gains.forEach((g) => {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    });
     window.setTimeout(() => {
-      m.oscs.forEach((o) => o.stop());
-      m.lfo.stop();
-      m.filter.disconnect();
-      m.gain.disconnect();
-    }, 1700);
+      r.srcs.forEach((s) => {
+        try {
+          s.stop();
+        } catch {
+          /* already stopped */
+        }
+      });
+      r.nodes.forEach((n) => n.disconnect());
+    }, 1400);
   }
 
   play(kind: SoundKind) {
@@ -205,10 +193,7 @@ class DeskAudio {
     const ctx = this.ensureContext();
     if (!ctx) return;
     // A preference restored on load has no gesture yet; the room starts with the first click.
-    if (!this.room) {
-      this.startRoomTone();
-      this.startMusic();
-    }
+    if (!this.roomNodes) this.startRoomTone();
     const t = ctx.currentTime;
     const jitter = 1 + (Math.random() - 0.5) * 0.2;
 
