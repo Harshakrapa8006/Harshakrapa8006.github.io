@@ -1515,6 +1515,53 @@ button.tape:focus-visible {
   border-bottom: 1px dashed currentColor;
 }
 
+/* Tool chips: hover on desktop, tap on touch. The note reads like a tape label. */
+.tool-chip {
+  position: relative;
+  cursor: help;
+}
+
+.tool-note {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 240px;
+  max-width: 78vw;
+  padding: 10px 12px;
+  background: #171717;
+  color: #f1efea;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: left;
+  border-radius: 3px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.tool-note strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #ffd9a8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-chip:hover .tool-note {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tool-chip:focus-within .tool-note,
+.tool-chip.is-open .tool-note {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .mini-links a:hover {
     color: #1b3f86;

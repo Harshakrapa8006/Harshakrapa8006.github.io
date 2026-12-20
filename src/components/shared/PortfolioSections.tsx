@@ -1,6 +1,33 @@
 import { useState } from 'react';
 import { PORTFOLIO, type AchievementEntry, type ExperienceEntry, type ProjectEntry } from '../../data/portfolioData';
 
+function toolNote(name: string) {
+  const notes = PORTFOLIO.toolNotes;
+  // Chips like "Next.js 15" fall back to the unversioned name.
+  return notes[name] ?? notes[name.replace(/ \d+$/, '')];
+}
+
+export function ToolChip({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  const note = toolNote(name);
+  if (!note) return <span className="stack-chip">{name}</span>;
+  return (
+    <span
+      className={`stack-chip tool-chip${open ? ' is-open' : ''}`}
+      tabIndex={0}
+      aria-expanded={open}
+      onClick={() => setOpen((v) => !v)}
+      onBlur={() => setOpen(false)}
+    >
+      {name}
+      <span className="tool-note" role="tooltip">
+        <strong>{note.what}</strong>
+        {note.use}
+      </span>
+    </span>
+  );
+}
+
 export function ProjectDetail({ project }: { project: ProjectEntry }) {
   const [omniTab, setOmniTab] = useState<'implemented' | 'proposed'>('implemented');
 
@@ -83,9 +110,7 @@ export function ProjectDetail({ project }: { project: ProjectEntry }) {
 
       <div className="stack-row" aria-label="Technologies used">
         {project.stack.map((tech) => (
-          <span key={tech} className="stack-chip">
-            {tech}
-          </span>
+          <ToolChip key={tech} name={tech} />
         ))}
       </div>
     </article>
@@ -114,9 +139,7 @@ export function ExperienceCard({ exp }: { exp: ExperienceEntry }) {
       </ul>
       <div className="stack-row">
         {exp.stack.map((tech) => (
-          <span key={tech} className="stack-chip">
-            {tech}
-          </span>
+          <ToolChip key={tech} name={tech} />
         ))}
       </div>
     </article>
@@ -151,9 +174,7 @@ export function ProfileSummaryBlocks() {
               <h4>{group.group}</h4>
               <div className="stack-row">
                 {group.items.map((item) => (
-                  <span key={item} className="stack-chip">
-                    {item}
-                  </span>
+                  <ToolChip key={item} name={item} />
                 ))}
               </div>
             </div>

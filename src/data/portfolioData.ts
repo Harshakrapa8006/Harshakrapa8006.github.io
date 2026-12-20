@@ -49,6 +49,13 @@ export interface AchievementEntry {
   image?: string;
 }
 
+export interface ToolNote {
+  /** What the tool is, one clause. */
+  what: string;
+  /** Where I actually use it. */
+  use: string;
+}
+
 const DISCIPLINE_QUOTE =
   'The curse of discipline is that every day looks the same, but the curse of indiscipline is that every year looks the same.';
 
@@ -141,6 +148,121 @@ export const PORTFOLIO = {
       items: ['Native iOS Development', 'Composition-Aware CV', 'Fintech Systems'],
     },
   ],
+
+  // Hover or tap a tool chip to see this. Keyed by the exact chip text.
+  toolNotes: {    Python: {
+      what: 'The language that owns the AI ecosystem.',
+      use: 'Runs OmniFlow end to end, orchestrator to audit chain.',
+    },
+    TypeScript: {
+      what: 'JavaScript with types that catch mistakes before runtime.',
+      use: 'This portfolio and the VARCHAS console are typed throughout.',
+    },
+    Java: {
+      what: 'The classic class-based language for long-running systems.',
+      use: 'My DSA and OOP grounding.',
+    },
+    C: {
+      what: 'No runtime, no excuses. The machine as it is.',
+      use: 'Where I learned memory, pointers and what a program costs.',
+    },
+    SQL: {
+      what: 'The 50-year-old language databases still answer to.',
+      use: 'Schemas and queries across MySQL and Postgres work.',
+    },
+    PyTorch: {
+      what: 'The framework most ML research is written in.',
+      use: 'Training and fine-tuning runs, exported for inference.',
+    },
+    FAISS: {
+      what: 'Vector similarity search at scale.',
+      use: 'GradeAI indexes answer keys so every score is grounded.',
+    },
+    pgvector: {
+      what: 'Embedding search inside Postgres itself.',
+      use: 'NEXO stores and queries vectors next to the rows.',
+    },
+    LangChain: {
+      what: 'Wiring kit for LLM pipelines: retrieval, tools, chains.',
+      use: 'RAG ingestion and retrieval experiments.',
+    },
+    'Hugging Face': {
+      what: 'The model hub and transformers library everything stands on.',
+      use: 'Model downloads and inference pipelines.',
+    },
+    'Groq / Gemini': {
+      what: 'Hosted LLM APIs: Groq for raw speed, Gemini for multimodal.',
+      use: 'The language layer in my retrieval projects.',
+    },
+    FastAPI: {
+      what: 'Python web framework where type hints become validation.',
+      use: 'NEXO backend services.',
+    },
+    'Next.js': {
+      what: 'React with server rendering, routing and caching built in.',
+      use: 'VARCHAS 2026, statically generated for event-day traffic.',
+    },
+    React: {
+      what: 'UI as components. Describe the screen, reconcile the DOM.',
+      use: 'This site, including the OS you are reading this in.',
+    },
+    'React Native (Expo)': {
+      what: 'React that renders real native views on iOS and Android.',
+      use: 'NEXO and Flowtiq apps from one codebase.',
+    },
+    Streamlit: {
+      what: 'A Python script becomes a shareable web app.',
+      use: 'GradeAI’s interface.',
+    },
+    Gradio: {
+      what: 'Fast demo UIs for models.',
+      use: 'Prototypes and review queues.',
+    },
+    MySQL: {
+      what: 'The relational database everyone starts with.',
+      use: 'Coursework and club data.',
+    },
+    Docker: {
+      what: 'Ships the app and its environment together.',
+      use: 'Reproducible services across machines.',
+    },
+    MCP: {
+      what: 'Model Context Protocol: the standard way models call tools safely.',
+      use: 'OmniFlow runs data work in an isolated MCP subprocess.',
+    },
+    Pydantic: {
+      what: 'Data validation straight from Python type hints.',
+      use: 'OmniFlow’s closed LLM-call schemas.',
+    },
+    FLAML: {
+      what: 'Lightweight AutoML that finds a strong, cheap model fast.',
+      use: 'OmniFlow’s baseline and candidate training.',
+    },
+    'Llama 4 Scout (vision)': {
+      what: 'Open-weights multimodal LLM that reads images.',
+      use: 'GradeAI’s verbatim transcription at temperature 0.',
+    },
+    'GPT-OSS-120B': {
+      what: 'Open-weights 120B language model.',
+      use: 'Turns raw OCR into structured question JSON.',
+    },
+    'all-MiniLM-L6-v2': {
+      what: 'Small, fast sentence-embedding model.',
+      use: 'Embeds GradeAI’s answer keys for retrieval.',
+    },
+    'Poppler / PyMuPDF': {
+      what: 'PDF rendering libraries: pages to pixels.',
+      use: 'Rasterises exam scripts before OCR.',
+    },
+    'Tailwind CSS v4': {
+      what: 'Utility-first CSS without leaving the markup.',
+      use: 'VARCHAS 2026 styling.',
+    },
+    'Framer Motion': {
+      what: 'Declarative React animation with springs.',
+      use: 'VARCHAS 2026 motion.',
+    },
+  } as Record<string, ToolNote>,
 
   leadership: [
     {
