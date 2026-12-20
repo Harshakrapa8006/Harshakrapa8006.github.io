@@ -146,7 +146,7 @@ const html = `<!doctype html>
     <h2>Skills</h2>
     <div class="skills-grid">
       <p><strong>Languages:</strong> Python, TypeScript, Java, C, SQL</p>
-      <p><strong>AI / ML:</strong> PyTorch, LangChain, FAISS, pgvector, Hugging Face, Groq API, Gemini API</p>
+      <p><strong>AI / ML:</strong> PyTorch, LangChain, FAISS, Hugging Face, Groq API, Gemini API</p>
       <p><strong>Frameworks &amp; Tools:</strong> FastAPI, Next.js, React, React Native, Expo, Streamlit, Gradio, Git, GitHub, MySQL</p>
       <p><strong>Core:</strong> Retrieval-Augmented Generation (RAG), Privacy-Preserving Agentic Systems, Computer Vision, OOP, DSA</p>
     </div>

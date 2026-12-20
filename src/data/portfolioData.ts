@@ -137,7 +137,7 @@ export const PORTFOLIO = {
     },
     {
       group: 'Applied AI & Retrieval',
-      items: ['PyTorch', 'FAISS', 'pgvector', 'LangChain', 'Hugging Face', 'Groq / Gemini'],
+      items: ['PyTorch', 'FAISS', 'LangChain', 'Hugging Face', 'Groq / Gemini'],
     },
     {
       group: 'Product & Systems',
@@ -178,10 +178,6 @@ export const PORTFOLIO = {
       what: 'Vector similarity search at scale.',
       use: 'GradeAI indexes answer keys so every score is grounded.',
     },
-    pgvector: {
-      what: 'Embedding search inside Postgres itself.',
-      use: 'NEXO stores and queries vectors next to the rows.',
-    },
     LangChain: {
       what: 'Wiring kit for LLM pipelines: retrieval, tools, chains.',
       use: 'RAG ingestion and retrieval experiments.',
@@ -196,7 +192,7 @@ export const PORTFOLIO = {
     },
     FastAPI: {
       what: 'Python web framework where type hints become validation.',
-      use: 'NEXO backend services.',
+      use: 'Typed APIs around models and pipelines, without hand-writing validation.',
     },
     'Next.js': {
       what: 'React with server rendering, routing and caching built in.',
@@ -333,7 +329,7 @@ export const PORTFOLIO = {
         'The "Master It" practice workflow',
         'React Native (Expo) screens and UI/UX, with native iOS next',
       ],
-      stack: ['FastAPI', 'PostgreSQL + pgvector', 'Hybrid search', 'Next.js', 'React Native (Expo)'],
+      stack: ['Next.js', 'React Native (Expo)'],
     },
     {
       id: 'flowtiq',
