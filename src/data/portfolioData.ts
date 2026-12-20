@@ -34,6 +34,21 @@ export interface ExperienceEntry {
   stack: string[];
 }
 
+export interface LeadershipEntry {
+  title: string;
+  org: string;
+  detail: string;
+  links?: { label: string; href: string }[];
+}
+
+export interface AchievementEntry {
+  text: string;
+  /** Verification link, opened on click. */
+  url?: string;
+  /** Preview image shown on hover. */
+  image?: string;
+}
+
 const DISCIPLINE_QUOTE =
   'The curse of discipline is that every day looks the same, but the curse of indiscipline is that every year looks the same.';
 
@@ -105,6 +120,7 @@ export const PORTFOLIO = {
     institute: 'CR Rao AIMSCS, Hyderabad',
     period: '2023 – 2027',
     cgpa: '9.34 / 10.0',
+    cgpaNote: 'hard work, mostly the scheduled kind',
   },
 
   toolbox: [
@@ -132,6 +148,10 @@ export const PORTFOLIO = {
       org: 'CR Rao AIMSCS · 2023 – Present',
       detail:
         'Built and shipped the VARCHAS 2026 championship site, organised Udbhav 2026 (a 2-day hackathon) and the TechFest 2025 ideathon, and coordinated 100 Days of Code for 200+ participants.',
+      links: [
+        { label: 'Instagram', href: 'https://www.instagram.com/programmingclub_aimscs/' },
+        { label: 'LinkedIn', href: 'https://www.linkedin.com/company/programming-club-crraoaimscs/home/' },
+      ],
     },
     {
       title: 'Core Member, Maths & Computing Club',
@@ -148,15 +168,32 @@ export const PORTFOLIO = {
       org: 'CR Rao AIMSCS · 2023 – Present',
       detail: 'Coordination between faculty and students.',
     },
-  ],
+  ] satisfies LeadershipEntry[],
 
   achievements: [
-    'Institute Rank 2 — GeeksforGeeks Coding Platform',
-    'Introduction to Generative AI — Google Cloud Skills Boost (2024)',
-    'Google AI Essentials — Coursera (2024)',
-    'Python Certification — HackerRank (2024)',
-    'Merit Awards — NSO, SIMO & SISO Olympiads',
-  ],
+    {
+      text: 'Institute Rank 2 — GeeksforGeeks Coding Platform',
+      url: 'https://www.geeksforgeeks.org/profile/harshavardg6yh?tab=activity',
+      image: '/certs/gfg-rank.png',
+    },
+    {
+      text: 'Introduction to Generative AI — Google Cloud Skills Boost (2024)',
+      url: 'https://www.skills.google/public_profiles/40337065-161e-40cd-84ae-500252e79473/badges/9572092',
+      image: '/certs/google-genai-badge.png',
+    },
+    {
+      text: 'Google AI Essentials — Coursera (2024)',
+      url: 'https://www.coursera.org/account/accomplishments/verify/6J9QE1UF0CAI',
+      image: '/certs/coursera-ai-essentials.png',
+    },
+    {
+      text: 'Python Certification — HackerRank (2024)',
+      image: '/certs/hackerrank-python.png',
+    },
+    {
+      text: 'Merit Awards — NSO, SIMO & SISO Olympiads',
+    },
+  ] satisfies AchievementEntry[],
 
   experience: [
     {

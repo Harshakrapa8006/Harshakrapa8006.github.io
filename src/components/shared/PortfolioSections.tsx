@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PORTFOLIO, type ExperienceEntry, type ProjectEntry } from '../../data/portfolioData';
+import { PORTFOLIO, type AchievementEntry, type ExperienceEntry, type ProjectEntry } from '../../data/portfolioData';
 
 export function ProjectDetail({ project }: { project: ProjectEntry }) {
   const [omniTab, setOmniTab] = useState<'implemented' | 'proposed'>('implemented');
@@ -136,7 +136,10 @@ export function ProfileSummaryBlocks() {
               {edu.institute} · {edu.period}
             </p>
           </div>
-          <strong className="edu-cgpa">CGPA {edu.cgpa}</strong>
+          <div className="edu-side">
+            <strong className="edu-cgpa">CGPA {edu.cgpa}</strong>
+            {edu.cgpaNote && <span className="cgpa-note">({edu.cgpaNote})</span>}
+          </div>
         </div>
       </section>
 
@@ -166,6 +169,15 @@ export function ProfileSummaryBlocks() {
               <h4>{item.title}</h4>
               <p className="mini-meta">{item.org}</p>
               <p className="mini-copy">{item.detail}</p>
+              {item.links && (
+                <p className="mini-links">
+                  {item.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">
+                      {l.label} ↗
+                    </a>
+                  ))}
+                </p>
+              )}
             </article>
           ))}
         </div>
@@ -173,12 +185,34 @@ export function ProfileSummaryBlocks() {
 
       <section className="profile-block">
         <p className="pane-kicker">Achievements</p>
-        <ul className="detail-list">
+        <ul className="detail-list ach-list">
           {PORTFOLIO.achievements.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item.text}>
+              <AchRow item={item} />
+            </li>
           ))}
         </ul>
       </section>
     </>
+  );
+}
+
+function AchRow({ item }: { item: AchievementEntry }) {
+  const inner = (
+    <>
+      <span className="ach-text">{item.text}</span>
+      {item.image && (
+        <span className="ach-peek" aria-hidden="true">
+          <img src={item.image} alt="" loading="lazy" />
+        </span>
+      )}
+    </>
+  );
+  return item.url ? (
+    <a className="ach-row" href={item.url} target="_blank" rel="noopener noreferrer">
+      {inner}
+    </a>
+  ) : (
+    <span className="ach-row">{inner}</span>
   );
 }

@@ -1487,6 +1487,89 @@ button.tape:focus-visible {
   font-family: var(--font-mono);
 }
 
+.edu-side {
+  text-align: right;
+}
+
+.cgpa-note {
+  display: block;
+  margin-top: 2px;
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  line-height: 1.1;
+  color: #6b6f7a;
+}
+
+.mini-links {
+  margin: 8px 0 0;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mini-links a {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-uniball);
+  text-decoration: none;
+  border-bottom: 1px dashed currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mini-links a:hover {
+    color: #1b3f86;
+  }
+}
+
+/* Achievements: hover a row and the certificate peeks out; click opens the proof. */
+.ach-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.ach-row:hover .ach-text,
+a.ach-row:focus-visible .ach-text {
+  text-decoration: underline;
+}
+
+.ach-peek {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 40;
+  width: 200px;
+  padding: 6px 6px 4px;
+  background: #f1efea;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  transform: rotate(-1deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--ease-out);
+}
+
+.ach-peek img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+a.ach-row:hover .ach-peek,
+a.ach-row:focus-visible .ach-peek {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ach-peek {
+    display: none;
+  }
+}
+
 .profile-block .toolbox-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 28px;
