@@ -4,12 +4,24 @@ type SoundKind = 'click' | 'key' | 'can' | 'toggle' | 'powerdown' | 'boot' | 'sh
 
 class DeskAudio {
   private ctx: AudioContext | null = null;
-  private enabled = false;
+  // Sound remembers the visitor's last choice; playback still waits for a gesture.
+  enabled = (() => {
+    try {
+      return localStorage.getItem('desk-audio') === 'on';
+    } catch {
+      return false;
+    }
+  })();
   private noise: AudioBuffer | null = null;
   private room: AudioBufferSourceNode | null = null;
 
   setEnabled(next: boolean) {
     this.enabled = next;
+    try {
+      localStorage.setItem('desk-audio', next ? 'on' : 'off');
+    } catch {
+      /* private browsing: just don't persist */
+    }
     if (next) {
       this.play('toggle');
       this.startRoomTone();
@@ -91,6 +103,8 @@ class DeskAudio {
     if (!this.enabled) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
+    // A preference restored on load has no gesture yet; the room tone starts with the first click.
+    if (!this.room) this.startRoomTone();
     const t = ctx.currentTime;
     const jitter = 1 + (Math.random() - 0.5) * 0.2;
 

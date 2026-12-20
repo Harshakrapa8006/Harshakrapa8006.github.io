@@ -73,7 +73,7 @@ export function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     initialRoute.projectId ?? PORTFOLIO.projects[0].id
   );
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(() => deskAudio.enabled);
   // First visit to the desk: the monitor cold-boots while the camera settles in.
   const [powerState, setPowerState] = useState<MonitorPowerState>(() =>
     canUse3D && !initialRoute.mode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rebooting' : 'on'
