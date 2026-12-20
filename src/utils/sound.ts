@@ -87,8 +87,7 @@ class DeskAudio {
     osc.stop(at + dur + 0.02);
   }
 
-  // The riverbank: three noise layers (water body whose centre wanders, a quiet
-  // sparkling trickle, warm evening air) plus sparse distant birds. Fades in over ~3.5 s.
+  // The room: a soft hum underneath plus sparse distant birds. Fades in over ~1.2 s.
   private startRoomTone() {
     const ctx = this.ensureContext();
     if (!ctx || this.roomNodes) return;
@@ -125,9 +124,7 @@ class DeskAudio {
       nodes.push(f, g);
     };
 
-    layer('bandpass', 700, 0.8, 0.028, 220, 0.06); // the river's body, drifting
-    layer('highpass', 3400, 0.7, 0.008, 500, 0.11); // sparkle and trickle
-    layer('lowpass', 300, 0.5, 0.012, 0, 0); // warm evening air
+    layer('lowpass', 320, 0.5, 0.018, 0, 0); // the soft room hum, as before
 
     // Distant birds: 1-3 quick syllables, panned somewhere in the trees, every 7-20 s.
     const chirp = () => {
