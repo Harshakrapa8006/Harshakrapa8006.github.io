@@ -269,6 +269,7 @@ export const PORTFOLIO = {
       links: [
         { label: 'Instagram', href: 'https://www.instagram.com/programmingclub_aimscs/' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/company/programming-club-crraoaimscs/home/' },
+        { label: 'VARCHAS site', href: 'https://varchas-26.vercel.app' },
       ],
     },
     {
