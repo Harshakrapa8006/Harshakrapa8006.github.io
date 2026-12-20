@@ -1607,7 +1607,7 @@ a.ach-row:focus-visible .ach-text {
   height: auto;
 }
 
-a.ach-row:hover .ach-peek,
+.ach-row:hover .ach-peek,
 a.ach-row:focus-visible .ach-peek {
   opacity: 1;
 }
