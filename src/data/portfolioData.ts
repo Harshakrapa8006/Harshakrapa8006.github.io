@@ -62,7 +62,7 @@ const DISCIPLINE_QUOTE =
 export const PORTFOLIO = {
   owner: {
     name: 'Krapa Harsha Vardhan',
-    shortName: 'Harsha',
+    shortName: 'Harsha Vardhan',
     monogram: 'HK',
     roleLine: 'Software & Applied AI Engineer',
     location: 'Hyderabad, India',
