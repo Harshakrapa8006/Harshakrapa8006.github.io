@@ -1725,7 +1725,7 @@ button.tape:focus-visible {
    summary blocks borrow the story-section headings so the page reads as one piece. */
 .closing-note {
   position: relative;
-  margin: 40px 0 26px;
+  margin: 40px auto 26px;
   max-width: 78%;
   padding: 20px 24px 16px;
   background: #f4de78;
