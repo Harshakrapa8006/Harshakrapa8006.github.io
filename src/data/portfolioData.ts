@@ -58,11 +58,8 @@ export const PORTFOLIO = {
     ],
   },
 
-  // Handwritten on the sticky notes in the 3D scene, in order:
-  // monitor top-right, monitor bottom-left, wall (large), wall (small).
+  // Handwritten on the cork board's sticky notes, in order: board (large), board (small).
   deskNotes: [
-    'OmniFlow v2\n– broker\n– Cerbos PDP',
-    'NEXO:\nSwift next',
     DISCIPLINE_QUOTE,
     'fail closed.',
   ],

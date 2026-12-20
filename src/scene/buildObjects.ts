@@ -308,7 +308,7 @@ export function buildDeskObjects(): BuiltDeskScene {
   power.add(powerHitPad);
   tag(power, 'powerbutton');
 
-  // ── Sticky notes: two on the bezel (clear of the live screen), two on the wall ──
+  // ── Sticky notes: two pinned to the cork board ─────────────────────────
   const addNote = (parent: THREE.Object3D, i: number, size: number, x: number, y: number, z: number, rotZ: number) => {
     const text = PORTFOLIO.deskNotes[i];
     if (!text) return;
@@ -327,8 +327,6 @@ export function buildDeskObjects(): BuiltDeskScene {
     });
     add(geo, mat, parent, x, y, z).rotation.z = rotZ;
   };
-  addNote(ws, 0, 0.19, 0.85, 1.3, 0.357, -0.07);
-  addNote(ws, 1, 0.19, -0.85, 0.46, 0.357, 0.05);
 
   // ── Cork board (left of the monitor): the wall notes live here, room left for more ──
   const board = new THREE.Group();
@@ -336,8 +334,8 @@ export function buildDeskObjects(): BuiltDeskScene {
   room.add(board);
   add(rbox(1.02, 0.72, 0.03, 0.006, 2), oakTrimMat, board, 0, 0, 0.015);
   add(track(new THREE.PlaneGeometry(0.94, 0.64)), std({ map: track(createCorkTexture()), roughness: 0.96 }), board, 0, 0, 0.031);
-  addNote(board, 2, 0.3, -0.2, 0.02, 0.033, 0.04);
-  addNote(board, 3, 0.2, 0.27, 0.13, 0.033, -0.06);
+  addNote(board, 0, 0.3, -0.2, 0.02, 0.033, 0.04);
+  addNote(board, 1, 0.2, 0.27, 0.13, 0.033, -0.06);
   const pinGeo = track(new THREE.SphereGeometry(0.014, 12, 10));
   add(pinGeo, std({ color: 0xc0392b, roughness: 0.35 }), board, -0.2, 0.15, 0.05);
   add(pinGeo, std({ color: 0x2c58a0, roughness: 0.35 }), board, 0.27, 0.21, 0.05);
