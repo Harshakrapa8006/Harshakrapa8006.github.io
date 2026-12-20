@@ -73,7 +73,7 @@ export function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string>(
     initialRoute.projectId ?? PORTFOLIO.projects[0].id
   );
-  const [, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   // First visit to the desk: the monitor cold-boots while the camera settles in.
   const [powerState, setPowerState] = useState<MonitorPowerState>(() =>
     canUse3D && !initialRoute.mode && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'rebooting' : 'on'
@@ -418,6 +418,14 @@ export function App() {
       )}
 
       {flashKey > 0 && <div key={flashKey} className="camera-flash" aria-hidden="true" />}
+      <button
+        type="button"
+        className="tape sound-chip"
+        aria-pressed={soundEnabled}
+        onClick={toggleSound}
+      >
+        sound {soundEnabled ? 'on' : 'off'}
+      </button>
       <DeskToast message={toast} />
     </div>
   );

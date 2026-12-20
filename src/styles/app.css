@@ -52,6 +52,14 @@ button.tape:focus-visible {
   }
 }
 
+/* The always-visible desk audio switch, bottom-left so the toast keeps the right corner. */
+.sound-chip {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+}
+
 
 /* ── 3D Desk Stage ────────────────────────────────────────────────────── */
 
