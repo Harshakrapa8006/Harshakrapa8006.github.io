@@ -281,26 +281,5 @@ export const PORTFOLIO = {
         },
       ],
     },
-    {
-      id: 'fastag',
-      title: 'FASTag',
-      subtitle: 'Vehicle-class recognition for toll gantries',
-      status: 'Ongoing',
-      timeline: '2026',
-      summary:
-        'Classifies vehicles from toll-gantry video into NETC FASTag classes, plus colour: detection, tracking, best-frame selection, and a human review queue for low-confidence calls.',
-      why: 'It showed me how easily a vision model cheats: split image by image and the same car lands in both train and test.',
-      stack: ['PyTorch', 'DINOv2 + LoRA', 'ByteTrack', 'OpenCV', 'Gradio', 'ONNX'],
-      sections: [
-        {
-          heading: 'Key decisions',
-          items: [
-            'One shared DINOv2 (ViT-B/14) backbone. The type head trains first, then the colour head trains with everything else frozen.',
-            "Train/test splits are grouped by vehicle, car model and camera view, so evaluation can't leak.",
-            'Gantry video goes through detection, ByteTrack IDs, sharpest-frame scoring, a multi-frame vote, a Gradio review queue and ONNX export.',
-          ],
-        },
-      ],
-    },
   ] satisfies ProjectEntry[],
 } as const;

@@ -184,15 +184,6 @@ const html = `<!doctype html>
         <li>Implemented a fail-closed committee admin console using Node crypto (scrypt hashing + HMAC cookies) and on-demand static route revalidation.</li>
       </ul>
     </div>
-    <div class="entry">
-      <div class="row">
-        <strong>FASTag Vehicle Classification &amp; Gantry Pipeline</strong>
-        <em>Ongoing</em>
-      </div>
-      <ul>
-        <li>Developing a sequential two-head DINOv2 (ViT-B/14 + LoRA) model classifying five vehicle classes mapped to NETC FASTag toll tiers alongside vehicle color prediction, leak-free splits, ByteTrack multi-frame aggregation, Gradio review, and ONNX export.</li>
-      </ul>
-    </div>
   </section>
 
   <section>
