@@ -1589,7 +1589,8 @@ a.ach-row:focus-visible .ach-text {
   right: 0;
   bottom: calc(100% + 6px);
   z-index: 40;
-  width: 200px;
+  width: 240px;
+  max-width: 60vw;
   padding: 6px 6px 4px;
   background: #f1efea;
   border: 1px solid rgba(0, 0, 0, 0.15);
