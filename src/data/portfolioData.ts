@@ -114,7 +114,7 @@ export const PORTFOLIO = {
     },
     {
       group: 'Applied AI & Retrieval',
-      items: ['PyTorch', 'DINOv2', 'OpenCV', 'FAISS', 'pgvector', 'LangChain', 'Hugging Face', 'Groq / Gemini'],
+      items: ['PyTorch', 'FAISS', 'pgvector', 'LangChain', 'Hugging Face', 'Groq / Gemini'],
     },
     {
       group: 'Product & Systems',
