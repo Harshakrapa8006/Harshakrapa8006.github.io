@@ -168,11 +168,21 @@ export function ShowcaseApp({
               </section>
             ))}
 
-            <blockquote className="pull-quote">{PORTFOLIO.about.quote}</blockquote>
+            <section className="story-section lines-section">
+              <h3>Lines I like</h3>
+              {PORTFOLIO.about.linesILike.map((line) => (
+                <blockquote key={line.text} className="pull-quote">
+                  {line.text}
+                  {line.author && <cite className="line-author">~ {line.author}</cite>}
+                </blockquote>
+              ))}
+            </section>
+
+            <aside className="closing-note">
+              <p>{PORTFOLIO.about.closing}</p>
+            </aside>
 
             <ProfileSummaryBlocks />
-
-            <p className="story-closing">{PORTFOLIO.about.closing}</p>
 
             <footer className="chapter-handoff">
               <span>Next chapter: where I&apos;ve been building</span>

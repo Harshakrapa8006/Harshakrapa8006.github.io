@@ -1664,14 +1664,101 @@ button.tape:focus-visible {
 }
 
 .pull-quote {
-  margin: 34px auto 6px;
+  margin: 26px 0 10px;
   max-width: 82%;
-  text-align: center;
   font-family: 'Caveat', cursive;
   font-weight: 700;
   font-size: 1.55rem;
   line-height: 1.3;
   color: #1b3f86;
+}
+
+.line-author {
+  display: block;
+  margin-top: 2px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.05rem;
+  font-style: normal;
+  color: #6b6f7a;
+}
+
+/* Reader view: the same lines, quieter. */
+.ed-lines {
+  margin: 18px 0;
+  padding-left: 14px;
+  border-left: 2px solid rgba(27, 63, 134, 0.25);
+}
+
+.ed-lines-label {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b6f7a;
+}
+
+.ed-line {
+  margin: 0 0 8px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: #1b3f86;
+}
+
+.ed-line cite {
+  display: block;
+  font-family: 'Caveat', cursive;
+  font-size: 0.95rem;
+  font-style: normal;
+  color: #6b6f7a;
+}
+
+.ed-closing {
+  margin-top: 18px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.35rem;
+  line-height: 1.35;
+  color: #1b3f86;
+}
+
+/* About chapter: the closing is a sticky note taped below the story, and the
+   summary blocks borrow the story-section headings so the page reads as one piece. */
+.closing-note {
+  position: relative;
+  margin: 40px 0 26px;
+  max-width: 78%;
+  padding: 20px 24px 16px;
+  background: #f4de78;
+  border-radius: 3px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+  transform: rotate(-0.7deg);
+}
+
+.closing-note::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 92px;
+  height: 20px;
+  transform: translateX(-50%) rotate(1.6deg);
+  background: rgba(232, 224, 200, 0.9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.closing-note p {
+  margin: 0;
+  font-family: 'Caveat', cursive;
+  font-size: 1.35rem;
+  line-height: 1.35;
+  color: #3a3524;
+}
+
+.story .profile-block > .pane-kicker {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: inherit;
 }
 
 .story-closing {

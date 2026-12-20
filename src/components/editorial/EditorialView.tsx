@@ -89,9 +89,18 @@ export function EditorialView({
               <h1 className="ed-title">{PORTFOLIO.owner.name}</h1>
               <p className="ed-headline">{PORTFOLIO.about.headline}</p>
               <div className="ed-bio">
-                {[PORTFOLIO.about.intro, ...PORTFOLIO.about.sections.flatMap((sec) => sec.paragraphs), PORTFOLIO.about.closing].map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
+                <p>{PORTFOLIO.about.intro}</p>
+                {PORTFOLIO.about.sections.map((sec) => sec.paragraphs.map((p) => <p key={p}>{p}</p>))}
+                <div className="ed-lines">
+                  <p className="ed-lines-label">Lines I like</p>
+                  {PORTFOLIO.about.linesILike.map((line) => (
+                    <blockquote key={line.text} className="ed-line">
+                      {line.text}
+                      {line.author && <cite>~ {line.author}</cite>}
+                    </blockquote>
+                  ))}
+                </div>
+                <p className="ed-closing">{PORTFOLIO.about.closing}</p>
               </div>
               <div className="case-actions">
                 <a

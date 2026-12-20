@@ -90,8 +90,8 @@ export const PORTFOLIO = {
         ],
       },
     ],
-    quote: DISCIPLINE_QUOTE,
-    closing:
+    // Quotes for the "Lines I like" section. Add one object per line; author is optional.
+    linesILike: [{ text: DISCIPLINE_QUOTE, author: 'Hemant Mohapatra' }],    closing:
       "This quiet corner of the internet is where I keep some of the things I've built, the problems I've explored, and a few ideas still stuck to my monitor. Have a look around; most things on the desk click.",
     atAGlance: [
       { label: 'Studying', value: 'B.Tech CSE (Data Science) · CR Rao AIMSCS · 2023 – 2027 · CGPA 9.34' },
